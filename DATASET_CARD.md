@@ -12,6 +12,15 @@ tags:
 pretty_name: Transaction Tuples (paycheck / rent)
 size_categories:
   - 10K<n<100K
+configs:
+  - config_name: default
+    data_files:
+      - split: train
+        path: train.teacher.jsonl
+      - split: silver_test
+        path: silver_test.teacher.jsonl
+      - split: gold_holdout
+        path: gold_holdout.teacher.jsonl
 ---
 
 # Transaction Tuples — paycheck / rent
