@@ -23,6 +23,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="student_silver")
     ap.add_argument("--out", default="spaces/tag-small/model")
+    ap.add_argument("--report", type=Path, default=ROOT / "results" / "export.json")
     args = ap.parse_args()
 
     src = ROOT / args.model
@@ -76,7 +77,7 @@ def main() -> None:
     sizes = {str(f.relative_to(out)): round(f.stat().st_size / 1e6, 2)
              for f in sorted(out.rglob("*")) if f.is_file()}
     print(json.dumps(sizes, indent=2))
-    (ROOT / "results" / "export.json").write_text(json.dumps(sizes, indent=2))
+    args.report.write_text(json.dumps(sizes, indent=2) + "\n")
 
 
 if __name__ == "__main__":

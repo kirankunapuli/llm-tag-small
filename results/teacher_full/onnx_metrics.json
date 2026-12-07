@@ -1,0 +1,139 @@
+{
+  "seed": 11,
+  "runtime": "ONNX Runtime 1.32.0",
+  "quantized_bytes": 23054008,
+  "evaluation": {
+    "template_full": {
+      "n": 3000,
+      "correct": 2640,
+      "accuracy": 0.88,
+      "confusion": {
+        "paycheck": {
+          "paycheck": 806,
+          "rent": 0,
+          "other": 68
+        },
+        "rent": {
+          "paycheck": 0,
+          "rent": 559,
+          "other": 88
+        },
+        "other": {
+          "paycheck": 204,
+          "rent": 0,
+          "other": 1275
+        }
+      },
+      "macro_f1": 0.8863154986262608,
+      "per_label": {
+        "paycheck": {
+          "n": 874,
+          "precision": 0.7980198019801981,
+          "recall": 0.9221967963386728,
+          "f1": 0.8556263269639066
+        },
+        "rent": {
+          "n": 647,
+          "precision": 1.0,
+          "recall": 0.8639876352395672,
+          "f1": 0.9270315091210614
+        },
+        "other": {
+          "n": 1479,
+          "precision": 0.8909853249475891,
+          "recall": 0.8620689655172413,
+          "f1": 0.8762886597938144
+        }
+      },
+      "torch_agreement": 0.9906666666666667
+    },
+    "generated": {
+      "n": 360,
+      "correct": 241,
+      "accuracy": 0.6694444444444444,
+      "confusion": {
+        "paycheck": {
+          "paycheck": 116,
+          "rent": 0,
+          "other": 4
+        },
+        "rent": {
+          "paycheck": 0,
+          "rent": 47,
+          "other": 73
+        },
+        "other": {
+          "paycheck": 35,
+          "rent": 7,
+          "other": 78
+        }
+      },
+      "macro_f1": 0.6545303910719358,
+      "per_label": {
+        "paycheck": {
+          "n": 120,
+          "precision": 0.7682119205298014,
+          "recall": 0.9666666666666667,
+          "f1": 0.8560885608856088
+        },
+        "rent": {
+          "n": 120,
+          "precision": 0.8703703703703703,
+          "recall": 0.39166666666666666,
+          "f1": 0.5402298850574713
+        },
+        "other": {
+          "n": 120,
+          "precision": 0.5032258064516129,
+          "recall": 0.65,
+          "f1": 0.5672727272727273
+        }
+      },
+      "torch_agreement": 0.975
+    },
+    "generated_reviewed": {
+      "n": 304,
+      "correct": 210,
+      "accuracy": 0.6907894736842105,
+      "confusion": {
+        "paycheck": {
+          "paycheck": 104,
+          "rent": 0,
+          "other": 2
+        },
+        "rent": {
+          "paycheck": 0,
+          "rent": 42,
+          "other": 56
+        },
+        "other": {
+          "paycheck": 29,
+          "rent": 7,
+          "other": 64
+        }
+      },
+      "macro_f1": 0.6727660116781456,
+      "per_label": {
+        "paycheck": {
+          "n": 106,
+          "precision": 0.7819548872180451,
+          "recall": 0.9811320754716981,
+          "f1": 0.8702928870292888
+        },
+        "rent": {
+          "n": 98,
+          "precision": 0.8571428571428571,
+          "recall": 0.42857142857142855,
+          "f1": 0.5714285714285714
+        },
+        "other": {
+          "n": 100,
+          "precision": 0.5245901639344263,
+          "recall": 0.64,
+          "f1": 0.5765765765765766
+        }
+      },
+      "torch_agreement": 0.9769736842105263
+    }
+  }
+}

@@ -132,6 +132,18 @@ predictions on three additional fictional inputs.
 
 [Expanded run artifacts](../results/teacher_full)
 
+### Export and test the int8 version
+
+Install ONNX and ONNX Runtime alongside the training dependencies.
+
+```bash
+python3 train/export_onnx.py --model student_ministral_full --out /tmp/tag-routing-q8 --report /tmp/tag-routing-export.json
+python3 experiments/evaluate_onnx.py /tmp/tag-routing-q8
+```
+
+The model card reports the released seed-11 checkpoint and its quantized export.
+The Space reports mean PyTorch accuracy across three runs.
+
 ## Interpretation
 
 The generated holdout is a balanced challenge set with 30 underlying scenarios,

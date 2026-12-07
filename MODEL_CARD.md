@@ -1,5 +1,5 @@
 ---
-license: mit
+license: apache-2.0
 library_name: transformers
 pipeline_tag: text-classification
 base_model: sentence-transformers/all-MiniLM-L6-v2
@@ -13,111 +13,82 @@ tags:
   - transactions
 ---
 
-# transaction-routing-encoder
+# Transaction Routing Encoder
 
-A 23.06 MB int8 ONNX encoder that labels a normalised transaction tuple as
-**other**, **paycheck** or **rent**. Fine-tuned from
-[`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-on teacher-generated labels from [kirankunapuli/transaction-routing-labels](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels),
-and small enough to run in a browser tab.
+A 22M-parameter MiniLM classifier for three transaction labels: **paycheck**,
+**rent**, and **other**. The default revision contains the expanded student
+trained on labels from Ministral 3 8B Instruct. It includes the PyTorch
+checkpoint and a 23.05 MB int8 ONNX export for lightweight inference.
 
-Part of [llm-tag-small](https://github.com/kirankunapuli/llm-tag-small) · [live demo](https://kirankunapuli-llm-tag-small.static.hf.space).
-
-## Results
-
-Measured on the 3,000-row template holdout. Of those rows, 1,391 repeat exact student inputs from training.
-
-| model | agreement with teacher | template-reference accuracy | 10 hard families |
-|---|---:|---:|---:|
-| rule teacher | — | 73.2% | 2.1% |
-| this model, silver labels only | 1.0000 | 73.2% | 2.1% |
-| + random 8% audited labels | 1.0000 | 73.2% | 2.1% |
-| + confidence-targeted 8% audited labels | 0.9160 | 81.4% | 34.8% |
-
-The shipped checkpoint is the **silver-only** one: it is the artifact that reproduces
-the teacher, which is the point of the study. The targeted-audit variant reaches
-81.4% gold accuracy at 0.9160 teacher agreement — a model that is right
-more often and agreeable less often.
-
-### By family
-
-| family | latent label | n | teacher | student | why |
-|---|---|---:|---:|---:|---|
-| `employer_opaque` | paycheck | 127 | 0.0% | 0.0% | payroll platform name, no keyword |
-| `payroll_advance` | other | 109 | 0.0% | 0.0% | <code>PAYROLL</code> fires on a payday lender |
-| `landlord_opaque` | rent | 101 | 0.0% | 0.0% | management company, no rent keyword |
-| `gig_payout` | paycheck | 88 | 0.0% | 0.0% | marketplace payout, no keyword |
-| `landlord_portal` | rent | 57 | 0.0% | 0.0% | portal or unit code only |
-| `employer_llc` | paycheck | 55 | 0.0% | 0.0% | holding company name, no keyword |
-| `payroll_spelled` | paycheck | 53 | 0.0% | 0.0% | payroll misspelt, no keyword |
-| `rent_lease` | rent | 52 | 0.0% | 0.0% | lease language, no rent keyword |
-| `payroll_reversal` | other | 45 | 0.0% | 0.0% | <code>PAYROLL</code> fires on a reversal |
-| `rent_reversal` | other | 66 | 24.2% | 24.2% | rent keyword fires on a refund |
-| `rent_like` | other | 103 | 52.4% | 52.4% | property-shaped debits that are not rent |
-| `insurance` | other | 66 | 74.2% | 74.2% | <code>RENTERS</code> fires the rent rule |
-| `employer_named` | paycheck | 412 | 100.0% | 100.0% | payroll keyword present |
-| `landlord_named` | rent | 341 | 100.0% | 100.0% | rent keyword present |
-| `merchant` | other | 277 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `transfer_in` | other | 263 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `payroll_brand` | paycheck | 139 | 100.0% | 100.0% | the platform brand is the keyword |
-| `utility_bill` | other | 104 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `rent_brand` | rent | 96 | 100.0% | 100.0% | operator name carries rent |
-| `refund` | other | 88 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `mortgage` | other | 87 | 100.0% | 100.0% | no keyword; a loan, not rent |
-| `subscription` | other | 83 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `cash` | other | 78 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `tuition` | other | 64 | 100.0% | 100.0% | no keyword, abstains correctly |
-| `charity` | other | 46 | 100.0% | 100.0% | no keyword, abstains correctly |
-
-### By archetype
-
-| archetype | n | teacher | student |
-|---|---:|---:|---:|
-| bank | 1232 | 90.4% | 90.4% |
-| lender | 789 | 42.6% | 42.6% |
-| marketplace | 979 | 76.3% | 76.3% |
+[Project source and evaluation](https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments) · [Live Space](https://kirankunapuli-llm-tag-small.static.hf.space) · [Original rule-trained revision](https://huggingface.co/kirankunapuli/transaction-routing-encoder/tree/b9a33c33874246dcc8e6b483d75fae60b9bfc0ca)
 
 ## Training
 
-| | |
-|---|---|
-| base | `all-MiniLM-L6-v2`, 22M parameters |
-| head | 3-way linear on the pooled `[CLS]` embedding |
-| data | 24,000 synthetic tuples, 17,331 distinct |
-| epochs / batch / lr | 3 / 96 / 4e-5, linear decay to zero |
-| max length | 64 tokens |
-| input | `direction \| code \| descriptor \| amount_bucket \| history_bucket` |
-| export | ONNX opset 17, dynamic int8 quantization (QUInt8), 23.06 MB |
-| parity | quantised argmax asserted equal to PyTorch on sample tuples at export |
+Ministral assigned one label to each of 15,911 distinct teacher inputs. The
+labels map back to 23,848 eligible synthetic records in the
+[`llm_teacher_full` dataset configuration](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels).
+The training pipeline excludes rows with an exact teacher-visible match in either
+evaluation set. MiniLM also receives a payment-history field. This checkpoint is
+the preselected seed-11 run, trained on an RTX 3090 for four epochs with batch
+size 64 and learning rate 4e-5.
 
-CPU only, eight threads, about four minutes per run.
+Input order is `direction | code | descriptor | amount_bucket | history_bucket`.
+Tokenizer inputs are truncated to 64 tokens. Class IDs are `0: other`,
+`1: paycheck`, and `2: rent`.
 
-## Use
+## Evaluation
 
-```js
-import { AutoTokenizer, AutoModel, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
-env.allowLocalModels = true;
-env.allowRemoteModels = false;
-env.localModelPath = "./";
+The table reports the released seed-11 checkpoint and its ONNX export.
+The Space also reports means across all three MiniLM training seeds.
 
-const tok = await AutoTokenizer.from_pretrained("kirankunapuli/transaction-routing-encoder");
-const model = await AutoModel.from_pretrained("kirankunapuli/transaction-routing-encoder", { dtype: "q8" });
-const out = await model(await tok("debit | WEB | OAKRIDGE APARTMENTS RENT | very_high | recurring"));
-const [other, paycheck, rent] = out.logits.data;   // logits, apply softmax for probabilities
+| Held-out set | Rows | PyTorch accuracy | int8 ONNX accuracy | Label agreement between formats |
+|---|---:|---:|---:|---:|
+| Original template holdout | 3,000 | 88.13% | 88.00% | 99.07% |
+| Model-written descriptions, all | 360 | 68.89% | 66.94% | 97.50% |
+| Model-written descriptions, reviewed | 304 | 71.38% | 69.08% | 97.70% |
+
+[Per-class metrics and row-level predictions](https://github.com/kirankunapuli/llm-tag-small/tree/master/results/teacher_full)
+
+## Run inference
+
+### Python
+
+```python
+import torch
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+repo = "kirankunapuli/transaction-routing-encoder"
+tokenizer = AutoTokenizer.from_pretrained(repo)
+model = AutoModelForSequenceClassification.from_pretrained(repo).eval()
+
+text = "debit | WEB | FIRGLEN APARTMENTS MONTHLY RENT | very_high | recurring"
+inputs = tokenizer(text, truncation=True, max_length=64, return_tensors="pt")
+with torch.inference_mode():
+    predicted_id = model(**inputs).logits.argmax(dim=-1).item()
+print(model.config.id2label[predicted_id])
 ```
 
-Labels are ordered `["other", "paycheck", "rent"]`.
+### Transformers.js with int8 ONNX
 
-## Limitations
+```js
+import { AutoModel, AutoTokenizer } from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 
-- Trained on a synthetic, 25-family corpus. It will not generalise to real statements
-  and is not intended to; it exists to demonstrate and measure a labelling pipeline.
-- Inherits every error of its teacher, at near-1.0 fidelity, including the 10 families the
-  teacher cannot read (`employer_opaque`, `gig_payout`, `payroll_spelled`, `employer_llc`, `landlord_opaque`, `landlord_portal`, `rent_lease`, `payroll_advance`, `payroll_reversal`, `rent_reversal`).
-- Confidences are uncalibrated and systematically sharper than the teacher's.
-- English descriptors only; no history-free variant was trained.
-- No institution's data or model was involved in producing this checkpoint.
+const repo = "kirankunapuli/transaction-routing-encoder";
+const tokenizer = await AutoTokenizer.from_pretrained(repo);
+const model = await AutoModel.from_pretrained(repo, { dtype: "q8" });
 
-## Licence
+const text = "debit | WEB | FIRGLEN APARTMENTS MONTHLY RENT | very_high | recurring";
+const { logits } = await model(await tokenizer(text, { truncation: true, max_length: 64 }));
+const scores = Array.from(logits.data);
+console.log(model.config.id2label[scores.indexOf(Math.max(...scores))]);
+```
 
-MIT for the model and code; the underlying dataset is CC BY 4.0.
+## Scope and license
+
+Training and evaluation use fictional English-language records. Accuracy is
+specific to these synthetic evaluation sets. Short or ambiguous descriptions
+can cause missed paychecks and rent payments. Model scores are uncalibrated.
+
+The checkpoint is a fine-tuned derivative of
+[all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+and is provided under Apache 2.0. The dataset is CC BY 4.0.
