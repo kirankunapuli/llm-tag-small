@@ -1,0 +1,181 @@
+{
+  "teacher_vs_gold": {
+    "accuracy": 0.8623,
+    "per_label": {
+      "other": {
+        "f1": 0.8878,
+        "n": 1782,
+        "precision": 0.8605,
+        "recall": 0.9169
+      },
+      "paycheck": {
+        "f1": 0.7805,
+        "n": 681,
+        "precision": 0.8238,
+        "recall": 0.7416
+      },
+      "rent": {
+        "f1": 0.8741,
+        "n": 537,
+        "precision": 0.918,
+        "recall": 0.8343
+      }
+    }
+  },
+  "student_silver": {
+    "accuracy": 0.8623,
+    "silver_agreement": 1.0,
+    "n": 3000,
+    "confusion": {
+      "other": {
+        "other": 1634,
+        "paycheck": 108,
+        "rent": 40
+      },
+      "paycheck": {
+        "other": 176,
+        "paycheck": 505
+      },
+      "rent": {
+        "other": 89,
+        "rent": 448
+      }
+    },
+    "per_label": {
+      "other": {
+        "f1": 0.8878,
+        "n": 1782,
+        "precision": 0.8605,
+        "recall": 0.9169
+      },
+      "paycheck": {
+        "f1": 0.7805,
+        "n": 681,
+        "precision": 0.8238,
+        "recall": 0.7416
+      },
+      "rent": {
+        "f1": 0.8741,
+        "n": 537,
+        "precision": 0.918,
+        "recall": 0.8343
+      }
+    }
+  },
+  "size_mb": 23.06,
+  "families": [
+    {
+      "family": "employer_named",
+      "label": "paycheck",
+      "n": 505,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "control; the keyword fires on the descriptor"
+    },
+    {
+      "family": "employer_opaque",
+      "label": "paycheck",
+      "n": 176,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "no payroll keyword in the descriptor; teacher abstains"
+    },
+    {
+      "family": "payroll_advance",
+      "label": "other",
+      "n": 108,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "<code>PAYROLL</code> fires on a debit into a payday lender"
+    },
+    {
+      "family": "landlord_named",
+      "label": "rent",
+      "n": 448,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "control; a rent keyword is present"
+    },
+    {
+      "family": "landlord_opaque",
+      "label": "rent",
+      "n": 89,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "management company, no rent keyword"
+    },
+    {
+      "family": "rent_like",
+      "label": "other",
+      "n": 115,
+      "teacher": 0.6522,
+      "student": 0.6522,
+      "why": "recurring property-shaped debits that are not rent"
+    },
+    {
+      "family": "transfer_in",
+      "label": "other",
+      "n": 500,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "control; no keyword, correctly abstains"
+    },
+    {
+      "family": "merchant",
+      "label": "other",
+      "n": 1059,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "control; no keyword, correctly abstains"
+    }
+  ],
+  "archetypes": [
+    {
+      "archetype": "bank",
+      "n": 1095,
+      "teacher": 0.9425,
+      "student": 0.9425
+    },
+    {
+      "archetype": "lender",
+      "n": 413,
+      "teacher": 0.4843,
+      "student": 0.4843
+    },
+    {
+      "archetype": "marketplace",
+      "n": 1492,
+      "teacher": 0.9082,
+      "student": 0.9082
+    }
+  ],
+  "audit": {
+    "rows": [
+      {
+        "name": "silver only",
+        "human": 0,
+        "agree": 1.0,
+        "gold": 0.8623,
+        "hard": 0.1537
+      },
+      {
+        "name": "uniform 8%",
+        "human": 1920,
+        "agree": 1.0,
+        "gold": 0.8623,
+        "hard": 0.1537
+      },
+      {
+        "name": "targeted 8%",
+        "human": 1920,
+        "agree": 0.917,
+        "gold": 0.939,
+        "hard": 0.625
+      }
+    ],
+    "budget": 1920,
+    "pool": 24000,
+    "targeted_hard_share": 0.7885,
+    "targeted_wrong_share": 0.7635
+  }
+}

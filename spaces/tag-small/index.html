@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llm-tag-small · paycheck and rent tagging from a distilled encoder</title>
+<meta name="description" content="A 22M encoder distilled from a rule teacher for paycheck/rent transaction tagging, running int8 ONNX in the browser, with the teacher's error inheritance measured.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header wrap">
+  <a class="brand" href="#">llm-tag-small <span aria-hidden="true">/</span> tagging lab</a>
+  <nav aria-label="Sections">
+    <a href="#demo">demo</a>
+    <a href="#tuple">tuple</a>
+    <a href="#teacher">teacher</a>
+    <a href="#errors">errors</a>
+    <a href="#audit">audit</a>
+    <a href="#limits">limits</a>
+    <a href="https://github.com/kirankunapuli/llm-tag-small">github</a>
+    <button class="theme" id="theme" type="button" aria-label="Toggle colour theme">theme</button>
+  </nav>
+</header>
+
+<main id="main">
+
+<div class="paper-intro wrap">
+  <h1>A 22M encoder that tags paychecks and rent &mdash; and inherits every blind spot it was taught.</h1>
+  <p class="author">Kiran Kunapuli</p>
+  <p>
+    Transaction tagging for bank and lender onboarding: given a normalised descriptor tuple, decide
+    whether the row is a paycheck, a rent payment, or neither. The production shape is teacher&rarr;student
+    distillation &mdash; a frozen 8B model labels tuples at scale, a small encoder is fine-tuned on those
+    labels and shipped at the edge. This page runs that shape at laptop scale, end to end, and then
+    reports what the student actually learned.
+  </p>
+
+  <div class="stats">
+    <div class="stat"><b id="s-teacher">0.856</b><span>teacher agreement with human gold, 3,000 rows</span></div>
+    <div class="stat"><b id="s-silver">—</b><span>student agreement with its teacher, 3,000 silver rows</span></div>
+    <div class="stat"><b id="s-gold">—</b><span>student accuracy on human gold, same rows</span></div>
+    <div class="stat"><b id="s-size">—</b><span>shipped int8 ONNX, 22M parameter encoder</span></div>
+  </div>
+
+  <p class="caveat">
+    <b>What this page is.</b> A public demo of a resume project, built on a synthetic corpus. It cannot run
+    the real 8B teacher, so the teacher here is a published rule table with the same interface (tuple in,
+    yes/no at threshold 0.5) and the same two blind spots the real prompt had. Every number below is
+    produced by the scripts in this repo; none of it is a measurement of any employer&rsquo;s data or model.
+  </p>
+</div>
+
+<section class="section wrap" id="demo">
+  <div class="section-heading">
+    <h2>Tag one tuple</h2>
+    <p>
+      The student is a real MiniLM-L6 fine-tuned on teacher labels, exported to int8 ONNX, running in this
+      tab. The teacher beside it is the rule table the student was trained on. Where they disagree, the
+      teacher is usually wrong &mdash; and the student is confidently wrong with it.
+    </p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-body">
+      <label class="lab-field" for="tuple-input" style="grid-column: 1 / -1">
+        tuple &nbsp;<span style="font-weight: 400; color: var(--muted)">direction | code | descriptor | amount_bucket | history_bucket</span>
+        <textarea class="lab-input" id="tuple-input" rows="2" spellcheck="false">credit | PPD | ACME CORP PAYROLL | high | recurring</textarea>
+      </label>
+      <div class="presets" id="presets">
+        <button type="button" class="chip" data-tuple="credit | PPD | ACME CORP PAYROLL | high | recurring">employer payroll</button>
+        <button type="button" class="chip" data-tuple="credit | ACH | WORKDAY PAY 4471 | high | recurring">opaque payroll</button>
+        <button type="button" class="chip" data-tuple="debit | POS | SQ *PAYROLL ADVANCE | low | first_time">payday advance</button>
+        <button type="button" class="chip" data-tuple="debit | WEB | OAKRIDGE APARTMENTS RENT | very_high | recurring">named landlord</button>
+        <button type="button" class="chip" data-tuple="debit | ACH | TRICON RESIDENTIAL MGMT | very_high | recurring">opaque landlord</button>
+        <button type="button" class="chip" data-tuple="debit | WEB | COUNTY PROPERTY TAX | high | recurring">property tax</button>
+        <button type="button" class="chip" data-tuple="debit | POS | TRADER JOES 4471 | low | first_time">grocery</button>
+      </div>
+    </div>
+
+    <div class="lab-out split">
+      <div>
+        <b>student</b>
+        <div class="bars" id="student-bars" aria-live="polite"></div>
+      </div>
+      <div>
+        <b>teacher</b>
+        <div class="bars" id="teacher-bars" aria-live="polite"></div>
+        <p class="rule-trace" id="teacher-trace"></p>
+      </div>
+    </div>
+    <p class="lab-verdict" id="verdict">loading model&hellip;</p>
+    <p class="lab-caption">
+      Bars are model probabilities. The teacher scores paycheck and rent as two independent logistic rules
+      and takes the larger if both clear 0.5 &mdash; the same per-task threshold the real prompt used.
+      Notice that the student is always the more confident of the two: distillation copied the decision
+      boundary and sharpened it, so 0.99 from the student carries no more evidence than 0.73 from the teacher.
+    </p>
+  </div>
+
+  <div class="lab" id="why">
+    <div class="lab-body">
+      <div style="grid-column: 1 / -1">
+        <h3 style="font-size: .87rem; margin-bottom: .5rem">Why the student said that</h3>
+        <p class="chips-note" style="margin-bottom: .6rem">
+          Word occlusion: delete one word from the descriptor, re-run the encoder, and measure how much
+          the predicted class loses. Negative means the word pushed the prediction down.
+        </p>
+        <div class="chips" id="attribution"></div>
+      </div>
+    </div>
+    <p class="lab-caption" id="attribution-note">Waiting for the model.</p>
+  </div>
+</section>
+
+<section class="section technical wrap" id="tuple">
+  <div class="section-heading">
+    <h2>The tuple</h2>
+    <p>One teacher label per tuple; every transaction row with that tuple inherits it. That is the design, and it is also the failure mode.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Fields the student sees. The teacher never saw <code>history_bucket</code>.</caption>
+      <thead><tr><th>field</th><th>example</th><th>role</th></tr></thead>
+      <tbody>
+        <tr><td><code>direction</code></td><td><code>credit</code> / <code>debit</code></td><td>strong prior for both tasks</td></tr>
+        <tr><td><code>code</code></td><td><code>PPD</code>, <code>ACH</code>, <code>POS</code>, <code>WEB</code></td><td>payment-rail signal</td></tr>
+        <tr><td><code>descriptor</code></td><td><code>SQ *PAYROLL ADVANCE</code></td><td>normalised merchant text</td></tr>
+        <tr><td><code>counterparty</code></td><td><code>cp_a4ec92fa</code></td><td>stable merchant key, hash of the descriptor stem</td></tr>
+        <tr><td><code>amount_bucket</code></td><td><code>low</code>, <code>medium</code>, <code>high</code>, <code>very_high</code></td><td>coarse magnitude</td></tr>
+        <tr><td><code>history_bucket</code></td><td><code>recurring</code> / <code>first_time</code></td><td>student only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The asymmetry is real and was deliberate in the production pipeline: the teacher prompt ran with
+    <code>use_history = false</code> because history summaries were long and the teacher&rsquo;s context was
+    already spent on few-shot exemplars. The student&rsquo;s input includes them. So the student can in
+    principle learn something the teacher never knew &mdash; but it can only learn it from the teacher&rsquo;s
+    labels, which do not contain it.
+  </p>
+</section>
+
+<section class="section technical wrap" id="teacher">
+  <div class="section-heading">
+    <h2>The teacher, in full</h2>
+    <p>Every weight that produced the labels. Nothing hidden, because the point is what happens downstream of it.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Rule tables. <code>p = sigmoid(sum of fired weights + bias)</code>, threshold 0.5.</caption>
+      <thead><tr><th>task</th><th>feature</th><th>weight</th></tr></thead>
+      <tbody id="rules-body"></tbody>
+    </table>
+  </div>
+  <div class="example-grid">
+    <div class="example">
+      <figcaption>Paycheck keywords</figcaption>
+      <pre><code id="kw-pay"></code></pre>
+    </div>
+    <div class="example">
+      <figcaption>Rent and management keywords</figcaption>
+      <pre><code id="kw-rent"></code></pre>
+    </div>
+  </div>
+  <p>
+    The omissions are the experiment. <code>WORKDAY</code>, <code>CERIDIAN</code>, <code>DAYFORCE</code>,
+    <code>PAYCOM</code>, <code>UKG</code> and <code>PAYLOCITY</code> are how a large share of real employers
+    appear on a statement, and none of them is a payroll keyword. <code>RESIDENTIAL</code> is how a large
+    share of real landlords appear, and it is not a rent keyword. A keyword teacher with a plausible-looking
+    list fails exactly there, silently, at scale.
+  </p>
+</section>
+
+<section class="section technical wrap" id="errors">
+  <div class="section-heading">
+    <h2>Where the teacher is wrong</h2>
+    <p>Every teacher error lands in one of four designed families. Nothing else misfires.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Human-gold accuracy by template family. <em>n</em> is rows in the 3,000-row gold holdout.</caption>
+      <thead><tr><th>family</th><th>latent label</th><th>n</th><th>teacher</th><th>student</th><th>why</th></tr></thead>
+      <tbody id="family-body"></tbody>
+    </table>
+  </div>
+
+  <h3>Confusion, student vs human gold</h3>
+  <div class="table-wrap">
+    <table id="confusion">
+      <caption>Rows are human gold, columns are the student. <span id="conf-note"></span></caption>
+      <thead><tr><th>gold &rarr;</th><th>other</th><th>paycheck</th><th>rent</th></tr></thead>
+      <tbody id="confusion-body"></tbody>
+    </table>
+  </div>
+
+  <h3>By deployment archetype</h3>
+  <div class="table-wrap">
+    <table>
+      <caption>Same model, sliced by the product surface it would ship into.</caption>
+      <thead><tr><th>archetype</th><th>n</th><th>teacher</th><th>student</th><th>gap</th></tr></thead>
+      <tbody id="arch-body"></tbody>
+    </table>
+  </div>
+  <p id="slice-note"></p>
+</section>
+
+<section class="section technical wrap" id="audit">
+  <div class="section-heading">
+    <h2>The audit remedy</h2>
+    <p>Distillation agreement is not accuracy. A small hand-labelled slice is the cheapest fix &mdash; but only if you choose the slice by how unsure the teacher is, not at random.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <caption>Same 1,920-row budget (8% of the pool), three ways of spending it. Ratings are on the 3,000-row human-gold holdout.</caption>
+      <thead><tr><th>training labels</th><th>rows read by a human</th><th>agreement with teacher</th><th>human-gold accuracy</th><th>four hard families</th></tr></thead>
+      <tbody id="audit-body"></tbody>
+    </table>
+  </div>
+  <p id="audit-note"></p>
+  <p>
+    A random slice corrects a minority of the rows inside each pattern. The teacher is still wrong on the
+    rest of that pattern, so the student keeps reproducing the majority label and nothing moves &mdash; the
+    random run reproduces the silver model exactly, to four decimals. Ranking the pool by teacher
+    confidence instead puts most of the budget inside the four families the teacher cannot label, and those
+    families are small enough that 8% of the corpus covers most of them outright.
+  </p>
+  <p>
+    The rule this page argues for: never report student&ndash;teacher agreement as a quality metric. All
+    three runs agree with the teacher at or near 1.000, and two of them are exactly as wrong as the
+    teacher about the world. The only number that separates them is measured against human labels.
+  </p>
+</section>
+
+<section class="section technical wrap" id="limits">
+  <div class="section-heading">
+    <h2>Limits</h2>
+    <p>Read before quoting a number.</p>
+  </div>
+  <ul class="release-list" id="limits-list">
+    <li><b>Synthetic corpus.</b> Descriptors, amounts and histories are generated from eight template families with fixed latent labels. Real statements are messier and the label distribution is not this balanced.</li>
+    <li><b>Stand-in teacher.</b> The real pipeline labelled with a frozen 8B instruction model at 0.5 threshold. This page labels with a rule table because an 8B teacher cannot run in a static Space. The blind spots are modelled; the language understanding is not.</li>
+    <li><b>No employer claim.</b> Nothing here is a measurement of any bank, lender or marketplace dataset, and the archetype slice is a synthetic slice of a synthetic corpus.</li>
+    <li><b>Perfect agreement is a toy artifact.</b> Eight template families over 24,000 rows leave the student almost nothing to get wrong. On a corpus with hundreds of thousands of distinct descriptors, agreement lands below 1.0 &mdash; and the lesson survives, because the errors still come from the teacher.</li>
+    <li><b>Confidences are not calibrated.</b> The student is uniformly sharper than its teacher on the same input. Treat the bars as an ordering, not as a probability you can threshold on.</li>
+    <li><b>One seed, one split.</b> Train, silver test and gold holdout are disjoint, but a single seed means the last decimal is noise. Treat differences under about a point as unresolved.</li>
+    <li><b>Occlusion is not attribution.</b> Word deletion changes the input distribution; the bars show sensitivity, not causal contribution.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="site-footer wrap">
+  <p>
+    Built by Kiran Kunapuli. Corpus generated by <code>data/generate.py</code>, labelled by
+    <code>data/teacher.py</code>, distilled by <code>train/train_student.py</code>, exported to int8 ONNX by
+    <code>train/export_onnx.py</code>. Student: <code>all-MiniLM-L6-v2</code>, 22M parameters.
+    <a href="https://github.com/kirankunapuli/llm-tag-small">Source</a>.
+  </p>
+  <p>Sync of a resume project, not a production service. Synthetic data throughout.</p>
+</footer>
+
+<a class="totop" href="#" id="totop">top</a>
+<script type="module" src="app.js"></script>
+</body>
+</html>
