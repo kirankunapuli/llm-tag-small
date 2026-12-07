@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Detecting paychecks and rent in bank transactions | Kiran Kunapuli</title>
+<title>Distilling an LLM to detect paychecks and rent | Kiran Kunapuli</title>
 <meta name="description" content="An independent engineering experiment that trains a 22M MiniLM classifier to detect paychecks and rent using labels from Ministral 3 8B Instruct.">
 <script>
   try {
@@ -16,8 +16,9 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header wrap">
-  <a class="brand" href="#main">Transaction Tagging Lab</a>
+  <a class="brand" href="#main">Model Distillation Lab</a>
   <nav aria-label="Page">
+    <a href="#context">Why distill?</a>
     <a href="#methods">Data</a>
     <a href="#training">Training</a>
     <a href="#benchmark">Evaluation</a>
@@ -31,13 +32,14 @@
 
 <main class="wrap" id="main">
 <header class="paper-intro">
-  <h1>Detecting paychecks and rent in bank transactions</h1>
+  <h1>Distilling an LLM to detect paychecks and rent</h1>
   <p class="author">Kiran Kunapuli · Independent engineering project</p>
-  <p>Bank statements often give you a short description such as <code>PAYROLL DEPOSIT</code> or <code>APT1200</code>.
-    I used Ministral 3 8B Instruct as a teacher to label fictional transactions, then trained a 22M-parameter
-    MiniLM student to classify each entry as <strong>Paycheck</strong>, <strong>Rent</strong>, or <strong>Other</strong>.</p>
-  <p>I evaluated both models on the original templates and on new, model-written descriptions whose
-    reference labels came from fictional scenarios.</p>
+  <p>A bank statement can show that money left an account and give the payment only a short reference like
+    <code>TW1200</code>. Can a small model tell whether it was rent? I used Ministral 3 8B Instruct to
+    label fictional bank transactions, then trained a 22M-parameter MiniLM classifier to identify
+    <strong>Paycheck</strong>, <strong>Rent</strong>, or <strong>Other</strong>.</p>
+  <p>The experiment measures how much of the teacher’s accuracy transfers to the student, and where both
+    models struggle when the statement lacks context.</p>
   <div class="stats" id="benchmark-summary" hidden>
     <div class="stat"><b>2,400</b><span>Training records labeled by Ministral</span></div>
     <div class="stat"><b id="hero-rows">—</b><span>Reviewed examples with model-written descriptions</span></div>
@@ -46,11 +48,31 @@
   </div>
 </header>
 
+<section class="section technical" id="context">
+  <h2>Why teach a smaller model?</h2>
+  <p><strong>Transaction classification</strong> turns raw statement entries into categories. Personal finance
+    apps use these categories to organize spending, track income, and summarize recurring bills. Paychecks and
+    rent are two useful categories because they distinguish earned income and a major recurring expense.
+    <a href="https://plaid.com/docs/financial-insights/">Example: financial transaction enrichment</a>.</p>
+  <p><strong>Teacher–student distillation</strong> trains a smaller model with supervision from a larger one.
+    Here the teacher produces one class label for each training example, and the student learns from those labels
+    in a standard classification training run. This is <strong>hard-label distillation</strong>. The teacher does
+    the labeling up front, and the smaller model can then classify new entries on its own. That can make large
+    batches cheaper to process or simplify deployment. This experiment measures accuracy.
+    <a href="https://arxiv.org/abs/1503.02531">Knowledge distillation paper</a> ·
+    <a href="https://arxiv.org/abs/1910.01108">DistilBERT example</a>.</p>
+</section>
+
 <section class="section technical" id="methods">
   <span id="tuple"></span>
   <h2>How the synthetic data was made</h2>
   <p>I kept the original 30,000 records generated from 25 families of transaction templates. Each template defines the
     intended label. From the original training pool, I selected 2,400 unique inputs for the new training run.</p>
+  <ul>
+    <li><strong>Paycheck</strong> covers incoming wages and gig earnings.</li>
+    <li><strong>Rent</strong> covers outgoing payments for housing rent.</li>
+    <li><strong>Other</strong> covers everything else, including a payroll advance or a rent refund.</li>
+  </ul>
   <p>For a separate test, I defined 30 fictional scenarios with explicit outcomes before generating any descriptions.
     For example, a tenant paying monthly rent is <strong>Rent</strong>, while the landlord returning a duplicate
     payment is <strong>Other</strong>. Ministral wrote 12 statement descriptions per scenario, ranging from clear
@@ -106,8 +128,11 @@
 
 <section class="section technical" id="demo">
   <h2>Try a transaction</h2>
-  <p>Choose an example to see the statement fields and the two recorded predictions. The scenario explains
-    the reference label and was hidden from both models.</p>
+  <p>Pick an example to see what happened, what appeared on the statement, and what both models predicted.
+    Compare <strong>Apartment rent</strong> with <strong>Rent with a short reference</strong> to see how the
+    same kind of payment can produce different predictions.
+    <strong>Other</strong> is the catch-all class for transactions outside paycheck and rent. When a model
+    picks it on a rent example, it counts as an error.</p>
   <p id="demo-status" role="status">Loading examples…</p>
   <div class="lab" id="demo-content" hidden>
     <div class="lab-body transaction-fields">
@@ -119,22 +144,34 @@
       <div class="lab-field"><b>Payment history</b><span id="payment-history"></span></div>
     </div>
     <div class="comparison-output" aria-live="polite" aria-atomic="true">
+      <div class="example-answer">
+        <p><strong>What actually happened:</strong> <span id="reference-scenario"></span></p>
+        <p><strong>Expected label:</strong> <span id="reference-label"></span></p>
+      </div>
+      <p id="example-verdict" class="example-verdict"></p>
       <table class="prediction-matrix">
         <caption>Recorded labels for this transaction</caption>
         <thead><tr><th scope="col">Label</th><th scope="col">Ministral teacher</th><th scope="col">MiniLM student</th></tr></thead>
         <tbody id="prediction-labels"></tbody>
       </table>
-      <p><b>Reference: <span id="reference-label"></span>.</b> <span id="reference-scenario"></span></p>
+      <p><strong>How to read this case:</strong> <span id="example-reading"></span></p>
     </div>
-    <p class="lab-caption">The student examples use the same recorded run (seed <span id="example-seed"></span>).</p>
+    <p class="lab-caption">Examples show saved predictions. Both models saw the statement fields, and only MiniLM saw payment history. The scenario and expected label were hidden from both. The student predictions come from training run <span id="example-seed"></span>.</p>
   </div>
 </section>
 
 <section class="section technical" id="reproduce">
   <h2>Rebuild the experiment</h2>
+  <p>Generate the fictional rows and prompts, label them through Ollama, then fine-tune MiniLM and score both
+    models on the held-out sets. The repository includes the commands and metrics for each run.</p>
+  <p><a class="button" href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Read the reproduction steps</a></p>
+</section>
+</main>
+
+<footer class="site-footer wrap" aria-label="Project resources and author">
   <div class="foot-grid">
     <div>
-      <h3>Source and setup</h3>
+      <h3>Project resources</h3>
       <ul>
         <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Scripts, commands, and metrics</a></li>
         <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2">Dataset, prompts, and row-level predictions</a></li>
@@ -151,9 +188,17 @@
       </ul>
     </div>
   </div>
-</section>
-</main>
-<footer class="site-footer wrap"><p>Built by <a href="https://github.com/kirankunapuli">Kiran Kunapuli</a>.</p></footer>
+  <div class="footer-credit">
+    <div>
+      <strong>Kiran Kunapuli</strong>
+      <p>Independent engineering project using fictional transaction data.</p>
+    </div>
+    <nav aria-label="Kiran’s profiles">
+      <a href="https://github.com/kirankunapuli">GitHub</a>
+      <a href="https://www.linkedin.com/in/kiran-kunapuli">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
 <script src="theme.js" defer></script>
 <script type="module" src="benchmark.js"></script>
 </body>

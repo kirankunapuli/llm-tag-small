@@ -1,5 +1,5 @@
 ---
-title: Transaction Tagging Lab
+title: Model Distillation Lab
 emoji: 🏷️
 colorFrom: indigo
 colorTo: blue
@@ -13,7 +13,7 @@ datasets:
   - kirankunapuli/transaction-routing-labels
 ---
 
-# Detecting paychecks and rent in bank transactions
+# Distilling an LLM to detect paychecks and rent
 
 Ministral 3 8B Instruct assigned labels to 2,400 fictional transactions. A 22M
 MiniLM student learned to predict paycheck, rent, or other from those labels.

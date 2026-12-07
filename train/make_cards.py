@@ -194,7 +194,7 @@ Code MIT; synthetic data CC BY 4.0.
 
     # ------------------------------------------------------------- Space card
     (SPACE / "README.md").write_text(f"""---
-title: Transaction Tagging Lab
+title: Model Distillation Lab
 emoji: 🏷️
 colorFrom: indigo
 colorTo: blue
@@ -208,7 +208,7 @@ datasets:
   - {DATASET}
 ---
 
-# Detecting paychecks and rent in bank transactions
+# Distilling an LLM to detect paychecks and rent
 
 Ministral 3 8B Instruct assigned labels to 2,400 fictional transactions. A 22M
 MiniLM student learned to predict paycheck, rent, or other from those labels.

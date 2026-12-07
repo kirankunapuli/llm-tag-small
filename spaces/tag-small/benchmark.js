@@ -56,6 +56,12 @@ function renderExamples(examples, seed) {
     element("payment-history").textContent = labelName(row.history_bucket);
     element("reference-label").textContent = labelName(row.label);
     element("reference-scenario").textContent = row.scenario;
+    element("example-reading").textContent = row.reading;
+    const teacher = labelName(row.ministral);
+    const student = labelName(row.student);
+    const correct = Number(row.ministral === row.label) + Number(row.student === row.label);
+    const outcome = ["Both missed the expected label.", "One matched the expected label.", "Both matched the expected label."][correct];
+    element("example-verdict").textContent = `Ministral predicted ${teacher}. MiniLM predicted ${student}. ${outcome}`;
     tbody.replaceChildren();
     for (const label of labels) {
       const matches = [row.ministral === label, row.student === label];

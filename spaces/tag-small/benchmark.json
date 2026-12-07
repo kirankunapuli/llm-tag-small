@@ -461,6 +461,7 @@
       "rules": "paycheck",
       "ministral": "paycheck",
       "title": "Employer payroll",
+      "reading": "EMPLOYEE DIRECT DEPOSIT is a visible clue that the incoming payment is wages.",
       "student": "paycheck"
     },
     {
@@ -478,6 +479,7 @@
       "rules": "paycheck",
       "ministral": "paycheck",
       "title": "Payroll provider",
+      "reading": "WEEKLY PAYROLL points to wages even though a payroll provider appears on the statement.",
       "student": "paycheck"
     },
     {
@@ -495,6 +497,7 @@
       "rules": "other",
       "ministral": "rent",
       "title": "Apartment rent",
+      "reading": "TALLWOOD APTS suggests an apartment payment. The statement gives the models a recognizable housing clue.",
       "student": "rent"
     },
     {
@@ -512,6 +515,7 @@
       "rules": "other",
       "ministral": "rent",
       "title": "Property manager",
+      "reading": "The statement names a management company, but gives no explicit rent or lease wording.",
       "student": "other"
     },
     {
@@ -529,6 +533,7 @@
       "rules": "paycheck",
       "ministral": "other",
       "title": "Payday advance",
+      "reading": "PAYROLL appears in the description, but ADVANCE is the clue that this is borrowed money.",
       "student": "paycheck"
     },
     {
@@ -546,6 +551,7 @@
       "rules": "rent",
       "ministral": "rent",
       "title": "Rent refund",
+      "reading": "The money moves into the account. CREDIT and AUTO-REVERSAL point to a refund of an earlier rent payment.",
       "student": "paycheck"
     },
     {
@@ -563,6 +569,7 @@
       "rules": "other",
       "ministral": "other",
       "title": "Rent with a short reference",
+      "reading": "TW1200 is a short reference. The debit and amount show money leaving the account, but the statement omits who received it and what it paid for. Compare it with Apartment rent, where TALLWOOD APTS provides a housing clue.",
       "student": "other"
     }
   ],

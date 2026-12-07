@@ -607,3 +607,21 @@ tr.base td { background: var(--inset); }
   #training .flow { grid-template-columns: minmax(0, 1fr); }
   .prediction-matrix { font-size: .82rem; }
 }
+
+.example-answer {
+  padding: .6rem .85rem;
+  border-left: 3px solid var(--accent);
+  background: var(--inset);
+}
+.example-answer p { margin-block: .35rem; }
+.example-verdict { font-weight: 650; }
+.site-footer .foot-grid h3 { margin-top: 0; }
+.footer-credit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .65rem 1.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}

@@ -30,17 +30,24 @@ def main():
                 predictions[row["id"]] = row["prediction"]
     reviewed = {row["id"]: row for row in generated if not row["review_note"]}
     presets = (
-        ("Employer payroll", "salary-02"),
-        ("Payroll provider", "payroll_processor-04"),
-        ("Apartment rent", "apartment_rent-01"),
-        ("Property manager", "opaque_property_manager-08"),
-        ("Payday advance", "salary_advance-01"),
-        ("Rent refund", "rent_refund-02"),
-        ("Rent with a short reference", "apartment_rent-11"),
+        ("Employer payroll", "salary-02",
+         "EMPLOYEE DIRECT DEPOSIT is a visible clue that the incoming payment is wages."),
+        ("Payroll provider", "payroll_processor-04",
+         "WEEKLY PAYROLL points to wages even though a payroll provider appears on the statement."),
+        ("Apartment rent", "apartment_rent-01",
+         "TALLWOOD APTS suggests an apartment payment. The statement gives the models a recognizable housing clue."),
+        ("Property manager", "opaque_property_manager-08",
+         "The statement names a management company, but gives no explicit rent or lease wording."),
+        ("Payday advance", "salary_advance-01",
+         "PAYROLL appears in the description, but ADVANCE is the clue that this is borrowed money."),
+        ("Rent refund", "rent_refund-02",
+         "The money moves into the account. CREDIT and AUTO-REVERSAL point to a refund of an earlier rent payment."),
+        ("Rent with a short reference", "apartment_rent-11",
+         "TW1200 is a short reference. The debit and amount show money leaving the account, but the statement omits who received it and what it paid for. Compare it with Apartment rent, where TALLWOOD APTS provides a housing clue."),
     )
     examples = [
-        {**reviewed[row_id], "title": title, "student": predictions[row_id]}
-        for title, row_id in presets
+        {**reviewed[row_id], "title": title, "reading": reading, "student": predictions[row_id]}
+        for title, row_id, reading in presets
     ]
     write_json(ROOT / "spaces" / "tag-small" / "benchmark.json", {
         "comparisons": comparisons, "examples": examples,
