@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detecting paychecks and rent in bank transactions | Kiran Kunapuli</title>
-<meta name="description" content="An independent benchmark of Ministral 3 8B and a rule teacher for paycheck and rent tagging, with matched MiniLM students and an interactive browser demo.">
+<meta name="description" content="An independent engineering experiment that trains a 22M MiniLM classifier to detect paychecks and rent using labels from Ministral 3 8B Instruct.">
 <script>
   try {
     const saved = localStorage.getItem("llm-tag-small-theme") || localStorage.getItem("theme");
@@ -15,13 +15,13 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
 <header class="site-header wrap">
   <a class="brand" href="#main">Transaction Tagging Lab</a>
   <nav aria-label="Page">
-    <a href="#demo">Demo</a>
+    <a href="#methods">Data</a>
+    <a href="#training">Training</a>
     <a href="#benchmark">Evaluation</a>
-    <a href="#methods">Methods</a>
+    <a href="#demo">Demo</a>
     <a href="#reproduce">Rebuild</a>
   </nav>
   <button id="theme" class="theme" type="button" hidden>
@@ -29,213 +29,132 @@
   </button>
 </header>
 
-<main id="main">
-<header class="paper-intro wrap">
+<main class="wrap" id="main">
+<header class="paper-intro">
   <h1>Detecting paychecks and rent in bank transactions</h1>
   <p class="author">Kiran Kunapuli · Independent engineering project</p>
-  <p>Given a bank statement entry, predict one of three labels: paycheck, rent, or other.
-    I compared labels from Ministral 3 8B Instruct with labels from a rule system, then trained
-    small MiniLM models to see how much of the labeling improvement carried over.</p>
-  <p><a href="#demo">Try a transaction</a> in the browser or <a href="#benchmark">see the full evaluation</a>.
-    The example data is fictional.</p>
+  <p>Bank statements often give you a short description such as <code>PAYROLL DEPOSIT</code> or <code>APT1200</code>.
+    I used Ministral 3 8B Instruct as a teacher to label fictional transactions, then trained a 22M-parameter
+    MiniLM student to classify each entry as <strong>Paycheck</strong>, <strong>Rent</strong>, or <strong>Other</strong>.</p>
+  <p>I evaluated both models on the original templates and on new, model-written descriptions whose
+    reference labels came from fictional scenarios.</p>
   <div class="stats" id="benchmark-summary" hidden>
-    <div class="stat"><b id="hero-ministral">—</b><span>Ministral teacher accuracy</span></div>
-    <div class="stat"><b id="hero-rules">—</b><span>rule teacher accuracy</span></div>
-    <div class="stat"><b id="hero-student">—</b><span>Ministral-trained MiniLM accuracy</span></div>
-    <div class="stat"><b id="hero-rows">—</b><span>reviewed LLM-written descriptors</span></div>
+    <div class="stat"><b>2,400</b><span>Training records labeled by Ministral</span></div>
+    <div class="stat"><b id="hero-rows">—</b><span>Reviewed examples with model-written descriptions</span></div>
+    <div class="stat"><b id="hero-ministral">—</b><span>Teacher accuracy on the reviewed set</span></div>
+    <div class="stat"><b id="hero-student">—</b><span>Student accuracy on the reviewed set</span></div>
   </div>
 </header>
 
-<section class="section technical wrap" id="demo">
-  <h2>Try a transaction</h2>
-  <p>Choose an example or edit the fields. The live demo compares the rule system with the
-    MiniLM model trained on those rules.</p>
-  <div class="lab">
-    <div class="lab-body transaction-fields" id="transaction-fields">
-      <label class="lab-field statement-field">Statement description
-        <input id="description" type="text" value="ACME CORP PAYROLL" spellcheck="false">
-      </label>
-      <label class="lab-field">Money movement
-        <select id="direction"><option value="credit">Money in</option><option value="debit">Money out</option></select>
-      </label>
-      <label class="lab-field">Payment code
-        <input id="payment-code" type="text" value="PPD" spellcheck="false">
-      </label>
-      <label class="lab-field">Amount range
-        <select id="amount-range"><option value="low">Low</option><option value="medium">Medium</option><option value="high" selected>High</option><option value="very_high">Very high</option></select>
-      </label>
-      <label class="lab-field">Payment history
-        <select id="payment-history"><option value="recurring">Recurring</option><option value="first_time">First time</option></select>
-      </label>
-      <div class="presets" id="presets">
-        <button type="button" class="chip" data-transaction="credit | PPD | ACME CORP PAYROLL | high | recurring">Employer payroll</button>
-        <button type="button" class="chip" data-transaction="credit | ACH | WORKDAY PAY 4471 | high | recurring">Payroll provider</button>
-        <button type="button" class="chip" data-transaction="debit | POS | SQ *PAYROLL ADVANCE | low | first_time">Payday advance</button>
-        <button type="button" class="chip" data-transaction="debit | WEB | OAKRIDGE APARTMENTS RENT | very_high | recurring">Apartment rent</button>
-        <button type="button" class="chip" data-transaction="debit | ACH | TRICON RESIDENTIAL MGMT | very_high | recurring">Property manager</button>
-        <button type="button" class="chip" data-transaction="debit | WEB | COUNTY PROPERTY TAX | high | recurring">Property tax</button>
-        <button type="button" class="chip" data-transaction="credit | ACH | STRIPE TRANSFER PAYOUT | high | recurring">Gig payout</button>
-        <button type="button" class="chip" data-transaction="credit | ACH | RENT REFUND CREDIT | high | first_time">Rent refund</button>
-        <button type="button" class="chip" data-transaction="credit | ACH | PAYRLL CREDIT 8821 | high | recurring">Misspelled payroll</button>
-        <button type="button" class="chip" data-transaction="debit | POS | TRADER JOES 4471 | low | first_time">Groceries</button>
-      </div>
-    </div>
-    <div class="lab-out split">
-      <div>
-        <b>MiniLM model</b>
-        <div class="bars" id="student-bars" aria-live="polite"></div>
-      </div>
-      <div>
-        <b>Rule system</b>
-        <div class="bars" id="teacher-bars" aria-live="polite"></div>
-      </div>
-    </div>
-    <p class="lab-verdict" id="verdict" role="status">Loading MiniLM…</p>
-    <p class="lab-caption">MiniLM shows class probabilities. The rules score each target separately.</p>
-  </div>
-  <details class="technical-detail" id="why">
-    <summary>Inspect the prediction signals</summary>
-    <p id="teacher-trace"></p>
-    <p>Remove one word at a time to measure how much MiniLM’s score changes.</p>
-    <div class="chips" id="attribution"></div>
-    <p id="attribution-note"></p>
-  </details>
+<section class="section technical" id="methods">
+  <span id="tuple"></span>
+  <h2>How the synthetic data was made</h2>
+  <p>I kept the original 30,000 records generated from 25 families of transaction templates. Each template defines the
+    intended label. From the original training pool, I selected 2,400 unique inputs for the new training run.</p>
+  <p>For a separate test, I defined 30 fictional scenarios with explicit outcomes before generating any descriptions.
+    For example, a tenant paying monthly rent is <strong>Rent</strong>, while the landlord returning a duplicate
+    payment is <strong>Other</strong>. Ministral wrote 12 statement descriptions per scenario, ranging from clear
+    wording to short references. That produced 360 examples, 120 per class.</p>
+  <p>I kept all 360 rows and flagged 56 for issues such as duplicate inputs, copied prompt examples, and wording
+    that conflicts with the scenario. Evaluation reports both the full set and the 304 reviewed rows.</p>
 </section>
 
-<section class="section technical wrap" id="benchmark">
-  <div class="section-heading">
-    <h2>Evaluation</h2>
-    <p>The evaluation uses a template holdout and a second set of statement descriptions written by Ministral from 30 fictional scenarios.</p>
-  </div>
-  <p id="benchmark-status" role="status">Loading benchmark results…</p>
+<section class="section technical" id="training">
+  <h2>How the student learned from the teacher</h2>
+  <ol class="flow">
+    <li><b>Prepare each entry</b><span>Keep the statement description, direction, payment code, and amount range.</span></li>
+    <li><b>Label with Ministral</b><span>Run the 8B instruction model through Ollama on an RTX 3090 and save one class per entry.</span></li>
+    <li><b>Fine-tune MiniLM</b><span>Train the 22M encoder on the 2,400 teacher labels. The student also receives a payment-history field.</span></li>
+    <li><b>Score both models</b><span>Compare both predictions with the reference label on held-out transactions.</span></li>
+  </ol>
+  <p>Ministral labeled the test rows in separate calls using only the visible transaction fields. The scenario text
+    and reference labels were withheld. The training set excludes every exact teacher-visible input found in either test set.</p>
+</section>
+
+<section class="section technical" id="benchmark">
+  <h2>What the evaluation showed</h2>
+  <p>Accuracy is the share of predictions that match the reference label. Student scores average three training runs.
+    The original template holdout gives a comparison against the earlier experiment. The model-written set tests
+    transfer to new wording and includes descriptions that leave out important clues.</p>
+  <p id="benchmark-status" role="status">Loading evaluation results…</p>
   <div id="benchmark-content" hidden>
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Teacher and student accuracy" tabindex="0">
       <table>
-        <caption>Accuracy on fictional transactions. MiniLM results average three training runs per labeler.</caption>
-        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rows</th><th scope="col">Rules</th><th scope="col">Ministral</th><th scope="col">MiniLM trained on rules</th><th scope="col">MiniLM trained on Ministral</th></tr></thead>
+        <caption>Held-out transaction classification accuracy</caption>
+        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rows</th><th scope="col">Ministral teacher</th><th scope="col">MiniLM student</th></tr></thead>
         <tbody id="benchmark-accuracy"></tbody>
       </table>
     </div>
-    <details class="technical-detail">
-    <summary>Detailed metrics</summary>
-    <div class="table-wrap">
-      <table>
-        <caption>Teacher performance by evaluation set</caption>
-        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rows</th><th scope="col">Rules accuracy</th><th scope="col">Ministral accuracy</th><th scope="col">Rules macro F1</th><th scope="col">Ministral macro F1</th></tr></thead>
-        <tbody id="benchmark-teachers"></tbody>
-      </table>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <caption>Student performance, mean of three seeds with 2,400 matched training rows per arm</caption>
-        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rules student accuracy</th><th scope="col">Ministral student accuracy</th><th scope="col">Rules student macro F1</th><th scope="col">Ministral student macro F1</th></tr></thead>
-        <tbody id="benchmark-students"></tbody>
-      </table>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <caption>Teacher accuracy by requested descriptor wording</caption>
-        <thead><tr><th scope="col">Wording</th><th scope="col">Rows</th><th scope="col">Rules</th><th scope="col">Ministral</th></tr></thead>
-        <tbody id="benchmark-wording"></tbody>
-      </table>
-    </div>
+    <p>The student stayed close to the teacher on the templates and fell 4.8 percentage points behind on the
+      reviewed model-written set. Both struggled when the statement description hid the reason for the payment.
+      Because Ministral also wrote the descriptions, this test reflects its writing style and the fictional scenarios.</p>
+    <details class="technical-detail" id="teacher">
+      <summary>Compare with the rule baseline</summary>
+      <p>To isolate the effect of the labels, I trained another MiniLM student on the same 2,400 inputs with
+        labels from the original rule system. On the reviewed set, switching to Ministral labels raised
+        student accuracy from 49.0% to 66.9%.</p>
+      <div class="table-wrap" role="region" aria-label="Rule baseline accuracy" tabindex="0">
+        <table>
+          <caption>Accuracy with rule-generated labels</caption>
+          <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rule labeler</th><th scope="col">MiniLM trained on rules</th></tr></thead>
+          <tbody id="benchmark-rules"></tbody>
+        </table>
+      </div>
     </details>
-    <h3>Explore recorded predictions</h3>
-    <label for="benchmark-example">Statement description</label>
-    <select id="benchmark-example"></select>
-    <div aria-live="polite">
-      <p><code id="benchmark-transaction"></code></p>
-      <p id="benchmark-scenario"></p>
-      <p>Scenario label <strong id="benchmark-reference"></strong> · Rules <strong id="benchmark-rule"></strong>
-        · Ministral <strong id="benchmark-ministral"></strong></p>
-    </div>
-    <p>Opaque descriptors can hide facts that determine the scenario label. The benchmark measures recovery of these
-      fictional labels from the visible fields. Ministral wrote the descriptors and tagged them in separate calls,
-      so the generated set shares the model’s writing style.</p>
   </div>
 </section>
 
-<section class="section technical wrap" id="methods">
-  <span id="tuple"></span>
-  <h2>Data and methods</h2>
-  <p>The two labelers receive money direction, payment code, statement description, and amount range.
-    MiniLM also receives payment history. For the GPU evaluation, both MiniLM training arms use the same
-    2,400 transaction records. Only their training labels differ.</p>
-  <p>The original dataset contains 30,000 template transactions. The newer evaluation adds 360 model-written
-    descriptions grounded in fictional scenarios. The reviewed subset excludes duplicates and descriptions that
-    conflict with their scenario or copy prompt examples. These results measure performance on synthetic data.</p>
-<details class="technical-detail" id="teacher"><summary>Rule weights and keywords</summary>
-  <div class="table-wrap">
-    <table>
-      <caption>Rule tables. <code>p = sigmoid(sum of fired weights + bias)</code>, threshold 0.5.</caption>
-      <thead><tr><th>task</th><th>feature</th><th>weight</th></tr></thead>
-      <tbody id="rules-body"></tbody>
-    </table>
-  </div>
-  <div class="example-grid">
-    <div class="example">
-      <figcaption>Paycheck keywords</figcaption>
-      <pre><code id="kw-pay"></code></pre>
+<section class="section technical" id="demo">
+  <h2>Try a transaction</h2>
+  <p>Choose an example to see the statement fields and the two recorded predictions. The scenario explains
+    the reference label and was hidden from both models.</p>
+  <p id="demo-status" role="status">Loading examples…</p>
+  <div class="lab" id="demo-content" hidden>
+    <div class="lab-body transaction-fields">
+      <div class="presets" id="presets" role="group" aria-label="Choose an example transaction"></div>
+      <div class="lab-field statement-field"><b>Statement description</b><code id="description"></code></div>
+      <div class="lab-field"><b>Money movement</b><span id="direction"></span></div>
+      <div class="lab-field"><b>Payment code</b><code id="payment-code"></code></div>
+      <div class="lab-field"><b>Amount range</b><span id="amount-range"></span></div>
+      <div class="lab-field"><b>Payment history</b><span id="payment-history"></span></div>
     </div>
-    <div class="example">
-      <figcaption>Rent and management keywords</figcaption>
-      <pre><code id="kw-rent"></code></pre>
+    <div class="comparison-output" aria-live="polite" aria-atomic="true">
+      <table class="prediction-matrix">
+        <caption>Recorded labels for this transaction</caption>
+        <thead><tr><th scope="col">Label</th><th scope="col">Ministral teacher</th><th scope="col">MiniLM student</th></tr></thead>
+        <tbody id="prediction-labels"></tbody>
+      </table>
+      <p><b>Reference: <span id="reference-label"></span>.</b> <span id="reference-scenario"></span></p>
     </div>
+    <p class="lab-caption">The student examples use the same recorded run (seed <span id="example-seed"></span>).</p>
   </div>
-</details>
-<details class="technical-detail" id="errors"><summary>Errors by transaction type</summary>
-  <div class="table-wrap">
-    <table>
-      <caption>Accuracy by transaction type in the 3,000-row template holdout, ordered by rule accuracy.</caption>
-      <thead><tr><th>family</th><th>latent label</th><th>n</th><th>teacher</th><th>student</th><th>why</th></tr></thead>
-      <tbody id="family-body"></tbody>
-    </table>
-  </div>
-
-  <h3>Confusion, student vs template reference labels</h3>
-  <div class="table-wrap">
-    <table id="confusion">
-      <caption>Rows are template reference labels, columns are the student. <span id="conf-note"></span></caption>
-      <thead><tr><th>Reference label</th><th>Paycheck</th><th>Rent</th><th>Other</th></tr></thead>
-      <tbody id="confusion-body"></tbody>
-    </table>
-  </div>
-
-  <h3>By deployment archetype</h3>
-  <div class="table-wrap">
-    <table>
-      <caption>Same model, sliced by the product surface it would ship into.</caption>
-      <thead><tr><th>archetype</th><th>n</th><th>teacher</th><th>student</th><th>gap</th></tr></thead>
-      <tbody id="arch-body"></tbody>
-    </table>
-  </div>
-  <p id="slice-note"></p>
-</details>
-<details class="technical-detail" id="audit"><summary>Simulated label audit</summary>
-  <div class="table-wrap">
-    <table>
-      <caption>Same 1,920-row budget (11.1% of the unique pool), three ways of spending it. Ratings are on the 3,000-row reference-label holdout.</caption>
-      <thead><tr><th>training labels</th><th>labels replaced</th><th>agreement with teacher</th><th>reference-label accuracy</th><th>hard families</th></tr></thead>
-      <tbody id="audit-body"></tbody>
-    </table>
-  </div>
-<p id="audit-note"></p>
-</details>
 </section>
 
-<section class="section technical wrap" id="reproduce">
+<section class="section technical" id="reproduce">
   <h2>Rebuild the experiment</h2>
-  <p>The source includes commands to generate the data, run Ministral through Ollama, train MiniLM, and build this page.</p>
-  <ul class="rebuild-links">
-    <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Source and reproduction steps</a></li>
-    <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels">Dataset and recorded predictions</a></li>
-    <li><a href="https://huggingface.co/kirankunapuli/transaction-routing-encoder">Browser model</a></li>
-  </ul>
+  <div class="foot-grid">
+    <div>
+      <h3>Source and setup</h3>
+      <ul>
+        <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Scripts, commands, and metrics</a></li>
+        <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2">Dataset, prompts, and row-level predictions</a></li>
+        <li><a href="https://huggingface.co/kirankunapuli/transaction-routing-encoder">Original rule-trained browser model</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Related projects</h3>
+      <ul>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/post-training-lab">Post-Training Lab</a> · <a href="https://github.com/kirankunapuli/cpq-tooluse-posttraining" aria-label="Post-Training Lab source">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/reasoning-slm-lab">Reasoning SLM Lab</a> · <a href="https://github.com/kirankunapuli/llm-think-small" aria-label="Reasoning SLM Lab source">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/serve-fast">Serve Fast</a> · <a href="https://github.com/kirankunapuli/llm-serve-fast" aria-label="Serve Fast source">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/remember-long">Remember Long</a> · <a href="https://github.com/kirankunapuli/llm-remember-long" aria-label="Remember Long source">Source</a></li>
+      </ul>
+    </div>
+  </div>
 </section>
 </main>
 <footer class="site-footer wrap"><p>Built by <a href="https://github.com/kirankunapuli">Kiran Kunapuli</a>.</p></footer>
 <script src="theme.js" defer></script>
-<script type="module" src="app.js"></script>
 <script type="module" src="benchmark.js"></script>
 </body>
 </html>

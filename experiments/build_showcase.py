@@ -13,32 +13,38 @@ def main():
     student = json.loads((RESULTS / "student_metrics.json").read_text())
     generated = [json.loads(line) for line in (RESULTS / "generated_predictions.jsonl").read_text().splitlines()]
     comparisons = []
-    for title, key in (("All template holdout rows", "template_full"),
-                       ("Teacher input absent from original train", "template_unseen_teacher"),
-                       ("LLM-written descriptors, full", "generated"),
-                       ("LLM-written descriptors, reviewed", "generated_reviewed")):
+    for title, key in (("Original template holdout", "template_full"),
+                       ("Templates with unseen inputs", "template_unseen_teacher"),
+                       ("Model-written descriptions, all", "generated"),
+                       ("Model-written descriptions, reviewed", "generated_reviewed")):
         pair = metrics[key]
         comparisons.append({"name": title, "key": key, "n": pair["rules"]["n"], "teacher": pair,
                             "student": {source: values[key] for source, values in student["means"].items()}})
-    examples = []
-    for group in ("ministral_only", "rules_only", "both_wrong", "both_correct"):
-        matches = []
-        seen = set()
-        for row in generated:
-            if row["review_note"]:
-                continue
-            rules = row["label"] == row["rules"]
-            ministral = row["label"] == row["ministral"]
-            status = {(True, True): "both_correct", (True, False): "rules_only",
-                      (False, True): "ministral_only", (False, False): "both_wrong"}[rules, ministral]
-            if status == group and row["family"] not in seen:
-                matches.append(row)
-                seen.add(row["family"])
-        examples.append({"group": group, "rows": matches})
+    # Display one fixed training run rather than mixing checkpoints across cases.
+    seed = student["seeds"][0]
+    predictions = {}
+    with (RESULTS / "student_predictions.jsonl").open() as records:
+        for line in records:
+            row = json.loads(line)
+            if row["source"] == "ministral" and row["seed"] == seed:
+                predictions[row["id"]] = row["prediction"]
+    reviewed = {row["id"]: row for row in generated if not row["review_note"]}
+    presets = (
+        ("Employer payroll", "salary-02"),
+        ("Payroll provider", "payroll_processor-04"),
+        ("Apartment rent", "apartment_rent-01"),
+        ("Property manager", "opaque_property_manager-08"),
+        ("Payday advance", "salary_advance-01"),
+        ("Rent refund", "rent_refund-02"),
+        ("Rent with a short reference", "apartment_rent-11"),
+    )
+    examples = [
+        {**reviewed[row_id], "title": title, "student": predictions[row_id]}
+        for title, row_id in presets
+    ]
     write_json(ROOT / "spaces" / "tag-small" / "benchmark.json", {
         "comparisons": comparisons, "examples": examples,
-        "wording": metrics["generated_by_wording"], "train_n": student["training_rows"],
-        "seeds": student["seeds"], "model": metrics["model"],
+        "example_seed": seed,
     })
 
 

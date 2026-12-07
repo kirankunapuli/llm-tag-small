@@ -588,3 +588,22 @@ tr.base td { background: var(--inset); }
 @media (max-width: 640px) {
   .transaction-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#training .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#demo-content[hidden] { display: none; }
+#presets button[aria-pressed="true"] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#demo .lab-field b { color: var(--muted); }
+#description { overflow-wrap: anywhere; }
+.comparison-output { padding: .8rem 1rem 0; }
+.prediction-matrix { table-layout: fixed; min-width: 0; }
+.prediction-matrix th, .prediction-matrix td { overflow-wrap: anywhere; }
+.prediction-selected { color: var(--accent); font-weight: 700; background: var(--inset); }
+#reproduce .foot-grid h3 { margin: 0 0 .45rem; }
+@media (max-width: 640px) {
+  #training .flow { grid-template-columns: minmax(0, 1fr); }
+  .prediction-matrix { font-size: .82rem; }
+}

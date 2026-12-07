@@ -13,19 +13,12 @@ datasets:
   - kirankunapuli/transaction-routing-labels
 ---
 
-# llm-tag-small
+# Detecting paychecks and rent in bank transactions
 
-An independent benchmark of rules and Ministral 3 8B Instruct for detecting
-paychecks and residential rent in synthetic bank transactions. The teacher and
-matched student comparisons run offline on an RTX 3090. The interactive demo
-runs the original rule-trained MiniLM encoder as int8 ONNX in the browser.
+Ministral 3 8B Instruct assigned labels to 2,400 fictional transactions. A 22M
+MiniLM student learned to predict paycheck, rent, or other from those labels.
+The article explains how the synthetic data was made, how inputs were held out,
+and how both models performed. The demo compares saved predictions on the same
+examples, with the original rule comparison available under Evaluation.
 
-A 22M-parameter MiniLM encoder is fine-tuned on labels from a published rule teacher,
-quantised to 23 MB of int8 ONNX, and served by transformers.js. The page scores it
-against a template holdout and shows where it inherited the teacher's mistakes.
-
-- student agreement with its teacher: **1.0000**
-- student accuracy against template labels: **73.2%** (teacher: 73.2%)
-- after simulating an audit of 1,920 low-confidence tuples: **81.4%**, hard families 2.1% → 34.8%
-
-Full pipeline, corpus and caveats: [https://github.com/kirankunapuli/llm-tag-small](https://github.com/kirankunapuli/llm-tag-small).
+Source and reproduction steps are in the [project repository](https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments).

@@ -1,75 +1,86 @@
-const names = {
-  ministral_only: "Ministral correct",
-  rules_only: "Rules correct",
-  both_wrong: "Both wrong",
-  both_correct: "Both correct",
-};
-const format = (x) => (100 * x).toFixed(1) + "%";
+const labels = ["paycheck", "rent", "other"];
+const percentage = (value) => (100 * value).toFixed(1) + "%";
+const labelName = (name) => name[0].toUpperCase() + name.slice(1).replaceAll("_", " ");
 const element = (id) => document.getElementById(id);
 
-function addRow(body, cells) {
+function appendRow(body, heading, cells) {
   const row = body.insertRow();
-  for (const value of cells) row.insertCell().textContent = value;
+  const header = document.createElement("th");
+  header.scope = "row";
+  header.textContent = heading;
+  row.append(header);
+  return cells.map((value) => {
+    const cell = row.insertCell();
+    cell.textContent = value;
+    return cell;
+  });
 }
 
-function render(data) {
-  const headline = data.comparisons.find((entry) => entry.key === "generated_reviewed");
-  element("hero-ministral").textContent = format(headline.teacher.ministral.accuracy);
-  element("hero-rules").textContent = format(headline.teacher.rules.accuracy);
-  element("hero-student").textContent = format(headline.student.ministral.accuracy);
-  element("hero-rows").textContent = headline.n.toLocaleString();
+function renderResults(comparisons) {
+  const reviewed = comparisons.find((entry) => entry.key === "generated_reviewed");
+  element("hero-rows").textContent = reviewed.n.toLocaleString();
+  element("hero-ministral").textContent = percentage(reviewed.teacher.ministral.accuracy);
+  element("hero-student").textContent = percentage(reviewed.student.ministral.accuracy);
+  for (const entry of comparisons) {
+    appendRow(element("benchmark-accuracy"), entry.name, [
+      entry.n.toLocaleString(), percentage(entry.teacher.ministral.accuracy),
+      percentage(entry.student.ministral.accuracy),
+    ]);
+    appendRow(element("benchmark-rules"), entry.name, [
+      percentage(entry.teacher.rules.accuracy), percentage(entry.student.rules.accuracy),
+    ]);
+  }
   element("benchmark-summary").hidden = false;
-  for (const entry of data.comparisons) {
-    addRow(element("benchmark-accuracy"), [
-      entry.name, entry.n.toLocaleString(), format(entry.teacher.rules.accuracy),
-      format(entry.teacher.ministral.accuracy), format(entry.student.rules.accuracy),
-      format(entry.student.ministral.accuracy),
-    ]);
-    addRow(element("benchmark-teachers"), [
-      entry.name, entry.n.toLocaleString(), format(entry.teacher.rules.accuracy),
-      format(entry.teacher.ministral.accuracy), format(entry.teacher.rules.macro_f1),
-      format(entry.teacher.ministral.macro_f1),
-    ]);
-    addRow(element("benchmark-students"), [
-      entry.name, format(entry.student.rules.accuracy), format(entry.student.ministral.accuracy),
-      format(entry.student.rules.macro_f1), format(entry.student.ministral.macro_f1),
-    ]);
-  }
-  for (const [wording, pair] of Object.entries(data.wording)) {
-    addRow(element("benchmark-wording"), [
-      wording, pair.rules.n, format(pair.rules.accuracy), format(pair.ministral.accuracy),
-    ]);
-  }
-  const select = element("benchmark-example");
-  const rows = new Map();
-  for (const { group, rows: examples } of data.examples) {
-    if (examples.length === 0) continue;
-    const options = document.createElement("optgroup");
-    options.label = names[group];
-    for (const example of examples) {
-      rows.set(example.id, example);
-      options.append(new Option(example.descriptor, example.id));
-    }
-    select.append(options);
-  }
-  function showExample() {
-    const row = rows.get(select.value);
-    element("benchmark-transaction").textContent =
-      [row.direction, row.code, row.descriptor, row.amount_bucket].join(" | ");
-    element("benchmark-scenario").textContent = row.scenario;
-    element("benchmark-reference").textContent = row.label;
-    element("benchmark-rule").textContent = row.rules;
-    element("benchmark-ministral").textContent = row.ministral;
-  }
-  select.addEventListener("change", showExample);
-  showExample();
   element("benchmark-status").hidden = true;
   element("benchmark-content").hidden = false;
+}
+
+function renderExamples(examples, seed) {
+  const presets = element("presets");
+  const tbody = element("prediction-labels");
+  const buttons = examples.map((row) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "chip";
+    button.textContent = row.title;
+    return button;
+  });
+
+  function select(index) {
+    const row = examples[index];
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    element("description").textContent = row.descriptor;
+    element("direction").textContent = row.direction === "credit" ? "Money in (credit)" : "Money out (debit)";
+    element("payment-code").textContent = row.code;
+    element("amount-range").textContent = labelName(row.amount_bucket);
+    element("payment-history").textContent = labelName(row.history_bucket);
+    element("reference-label").textContent = labelName(row.label);
+    element("reference-scenario").textContent = row.scenario;
+    tbody.replaceChildren();
+    for (const label of labels) {
+      const matches = [row.ministral === label, row.student === label];
+      const cells = appendRow(tbody, labelName(label), matches.map((match) => match ? "Selected" : "—"));
+      cells.forEach((cell, i) => cell.classList.toggle("prediction-selected", matches[i]));
+    }
+  }
+
+  buttons.forEach((button, i) => button.addEventListener("click", () => select(i)));
+  presets.replaceChildren(...buttons);
+  select(0);
+  element("example-seed").textContent = seed;
+  element("demo-status").hidden = true;
+  element("demo-content").hidden = false;
 }
 
 fetch("benchmark.json").then((response) => {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
-}).then(render).catch(() => {
-  element("benchmark-status").textContent = "The benchmark data could not be loaded.";
+}).then(({ comparisons, examples, example_seed }) => {
+  renderResults(comparisons);
+  renderExamples(examples, example_seed);
+}).catch((error) => {
+  console.error(error);
+  for (const id of ["benchmark-status", "demo-status"]) {
+    element(id).textContent = "This section could not be loaded.";
+  }
 });

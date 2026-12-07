@@ -208,22 +208,15 @@ datasets:
   - {DATASET}
 ---
 
-# llm-tag-small
+# Detecting paychecks and rent in bank transactions
 
-An independent benchmark of rules and Ministral 3 8B Instruct for detecting
-paychecks and residential rent in synthetic bank transactions. The teacher and
-matched student comparisons run offline on an RTX 3090. The interactive demo
-runs the original rule-trained MiniLM encoder as int8 ONNX in the browser.
+Ministral 3 8B Instruct assigned labels to 2,400 fictional transactions. A 22M
+MiniLM student learned to predict paycheck, rent, or other from those labels.
+The article explains how the synthetic data was made, how inputs were held out,
+and how both models performed. The demo compares saved predictions on the same
+examples, with the original rule comparison available under Evaluation.
 
-A 22M-parameter MiniLM encoder is fine-tuned on labels from a published rule teacher,
-quantised to {d['size_mb']:.0f} MB of int8 ONNX, and served by transformers.js. The page scores it
-against a template holdout and shows where it inherited the teacher's mistakes.
-
-- student agreement with its teacher: **{base['agree']:.4f}**
-- student accuracy against template labels: **{pct(base['gold'])}** (teacher: {pct(t['accuracy'])})
-- after auditing {a['budget']:,} low-confidence tuples: **{pct(tgt['gold'])}**, hard families {pct(base['hard'])} → {pct(tgt['hard'])}
-
-Full pipeline, corpus and caveats: [{GH}]({GH}).
+Source and reproduction steps are in the [project repository]({GH}/tree/master/experiments).
 """)
 
     # ----------------------------------------------------------- Dataset card
