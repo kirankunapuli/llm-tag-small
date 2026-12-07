@@ -53,21 +53,34 @@
   <p><strong>Transaction classification</strong> turns raw statement entries into categories. Personal finance
     apps use these categories to organize spending, track income, and summarize recurring bills. Paychecks and
     rent are two useful categories because they distinguish earned income and a major recurring expense.
-    <a href="https://plaid.com/docs/financial-insights/">Example: financial transaction enrichment</a>.</p>
+    <a href="https://plaid.com/docs/financial-insights/" target="_blank" rel="noopener noreferrer">Example: financial transaction enrichment</a>.</p>
   <p><strong>Teacher–student distillation</strong> trains a smaller model with supervision from a larger one.
     Here the teacher produces one class label for each training example, and the student learns from those labels
     in a standard classification training run. This is <strong>hard-label distillation</strong>. The teacher does
     the labeling up front, and the smaller model can then classify new entries on its own. That can make large
     batches cheaper to process or simplify deployment. This experiment measures accuracy.
-    <a href="https://arxiv.org/abs/1503.02531">Knowledge distillation paper</a> ·
-    <a href="https://arxiv.org/abs/1910.01108">DistilBERT example</a>.</p>
+    <a href="https://arxiv.org/abs/1503.02531" target="_blank" rel="noopener noreferrer">Knowledge distillation paper</a> ·
+    <a href="https://arxiv.org/abs/1910.01108" target="_blank" rel="noopener noreferrer">DistilBERT example</a>.</p>
 </section>
 
 <section class="section technical" id="methods">
   <span id="tuple"></span>
   <h2>How the synthetic data was made</h2>
-  <p>I kept the original 30,000 records generated from 25 families of transaction templates. Each template defines the
-    intended label. From the original training pool, I selected 2,400 unique inputs for the new training run.</p>
+  <p>The original synthetic dataset has <strong>30,000 records</strong> across 25 families of
+    transaction templates. Each template defines the reference label.</p>
+  <div class="table-wrap" role="region" aria-label="Original dataset splits" tabindex="0">
+    <table class="split-table">
+      <caption>How the original records were used in the distillation experiment</caption>
+      <thead><tr><th scope="col">Original split</th><th scope="col">Rows</th><th scope="col">Use in this experiment</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Training pool</th><td>24,000</td><td>Sampled 2,400 distinct inputs for fine-tuning.</td></tr>
+        <tr><th scope="row">Rule-labeled test</th><td>3,000</td><td>Used in the earlier rule experiment.</td></tr>
+        <tr><th scope="row">Template holdout</th><td>3,000</td><td>Evaluated Ministral and MiniLM.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The new MiniLM used <strong>2,400 inputs per run</strong>. I removed any training candidate
+    that matched a test input on the fields Ministral sees, then sampled from the remaining distinct inputs.</p>
   <ul>
     <li><strong>Paycheck</strong> covers incoming wages and gig earnings.</li>
     <li><strong>Rent</strong> covers outgoing payments for housing rent.</li>
@@ -83,14 +96,31 @@
 
 <section class="section technical" id="training">
   <h2>How the student learned from the teacher</h2>
-  <ol class="flow">
-    <li><b>Prepare each entry</b><span>Keep the statement description, direction, payment code, and amount range.</span></li>
-    <li><b>Label with Ministral</b><span>Run the 8B instruction model through Ollama on an RTX 3090 and save one class per entry.</span></li>
-    <li><b>Fine-tune MiniLM</b><span>Train the 22M encoder on the 2,400 teacher labels. The student also receives a payment-history field.</span></li>
-    <li><b>Score both models</b><span>Compare both predictions with the reference label on held-out transactions.</span></li>
-  </ol>
-  <p>Ministral labeled the test rows in separate calls using only the visible transaction fields. The scenario text
-    and reference labels were withheld. The training set excludes every exact teacher-visible input found in either test set.</p>
+  <p>Ministral supplied a label for each of the 2,400 training inputs. MiniLM learned to predict those labels
+    from the transaction fields.</p>
+  <div class="training-stages">
+    <article class="training-stage">
+      <h3>Ministral labels the transactions</h3>
+      <p>The 8B teacher ran locally through Ollama on an RTX 3090. For each statement description,
+        it also saw the direction, payment code, and amount range.</p>
+      <dl>
+        <dt>Example input</dt><dd><code>POS PAYCHEX DIRECT DEP 9931</code></dd>
+        <dt>Recorded label</dt><dd><strong>Paycheck</strong></dd>
+      </dl>
+    </article>
+    <article class="training-stage">
+      <h3>MiniLM learns from the labels</h3>
+      <p>The 22M student trained on the same fields plus payment history. Each label from Ministral
+        became the answer MiniLM was trained to predict.</p>
+      <dl>
+        <dt>Extra input for this row</dt><dd>Recurring payment</dd>
+        <dt>Training target</dt><dd><strong>Paycheck</strong></dd>
+      </dl>
+    </article>
+  </div>
+  <p class="training-note"><strong>Separate evaluation.</strong> Both models classified the held-out transactions
+    without access to the reference labels. Those predictions were scored against the labels defined by
+    the templates or fictional scenarios.</p>
 </section>
 
 <section class="section technical" id="benchmark">
@@ -164,7 +194,7 @@
   <h2>Rebuild the experiment</h2>
   <p>Generate the fictional rows and prompts, label them through Ollama, then fine-tune MiniLM and score both
     models on the held-out sets. The repository includes the commands and metrics for each run.</p>
-  <p><a class="button" href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Read the reproduction steps</a></p>
+  <p><a class="button" href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments" target="_blank" rel="noopener noreferrer">Read the reproduction steps</a></p>
 </section>
 </main>
 
@@ -173,18 +203,18 @@
     <div>
       <h3>Project resources</h3>
       <ul>
-        <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments">Scripts, commands, and metrics</a></li>
-        <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2">Dataset, prompts, and row-level predictions</a></li>
-        <li><a href="https://huggingface.co/kirankunapuli/transaction-routing-encoder">Original rule-trained browser model</a></li>
+        <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments" target="_blank" rel="noopener noreferrer">Scripts, commands, and metrics</a></li>
+        <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2" target="_blank" rel="noopener noreferrer">Dataset, prompts, and row-level predictions</a></li>
+        <li><a href="https://huggingface.co/kirankunapuli/transaction-routing-encoder" target="_blank" rel="noopener noreferrer">Original rule-trained browser model</a></li>
       </ul>
     </div>
     <div>
       <h3>Related projects</h3>
       <ul>
-        <li><a href="https://huggingface.co/spaces/kirankunapuli/post-training-lab">Post-Training Lab</a> · <a href="https://github.com/kirankunapuli/cpq-tooluse-posttraining" aria-label="Post-Training Lab source">Source</a></li>
-        <li><a href="https://huggingface.co/spaces/kirankunapuli/reasoning-slm-lab">Reasoning SLM Lab</a> · <a href="https://github.com/kirankunapuli/llm-think-small" aria-label="Reasoning SLM Lab source">Source</a></li>
-        <li><a href="https://huggingface.co/spaces/kirankunapuli/serve-fast">Serve Fast</a> · <a href="https://github.com/kirankunapuli/llm-serve-fast" aria-label="Serve Fast source">Source</a></li>
-        <li><a href="https://huggingface.co/spaces/kirankunapuli/remember-long">Remember Long</a> · <a href="https://github.com/kirankunapuli/llm-remember-long" aria-label="Remember Long source">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/post-training-lab" target="_blank" rel="noopener noreferrer">Post-Training Lab</a> · <a href="https://github.com/kirankunapuli/cpq-tooluse-posttraining" aria-label="Post-Training Lab source" target="_blank" rel="noopener noreferrer">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/reasoning-slm-lab" target="_blank" rel="noopener noreferrer">Reasoning SLM Lab</a> · <a href="https://github.com/kirankunapuli/llm-think-small" aria-label="Reasoning SLM Lab source" target="_blank" rel="noopener noreferrer">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/serve-fast" target="_blank" rel="noopener noreferrer">Serve Fast</a> · <a href="https://github.com/kirankunapuli/llm-serve-fast" aria-label="Serve Fast source" target="_blank" rel="noopener noreferrer">Source</a></li>
+        <li><a href="https://huggingface.co/spaces/kirankunapuli/remember-long" target="_blank" rel="noopener noreferrer">Remember Long</a> · <a href="https://github.com/kirankunapuli/llm-remember-long" aria-label="Remember Long source" target="_blank" rel="noopener noreferrer">Source</a></li>
       </ul>
     </div>
   </div>
@@ -194,8 +224,8 @@
       <p>Independent engineering project using fictional transaction data.</p>
     </div>
     <nav aria-label="Kiran’s profiles">
-      <a href="https://github.com/kirankunapuli">GitHub</a>
-      <a href="https://www.linkedin.com/in/kiran-kunapuli">LinkedIn</a>
+      <a href="https://github.com/kirankunapuli" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/kiran-kunapuli" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     </nav>
   </div>
 </footer>

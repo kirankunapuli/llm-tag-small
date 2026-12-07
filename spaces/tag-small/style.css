@@ -589,7 +589,6 @@ tr.base td { background: var(--inset); }
   .transaction-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-#training .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #demo-content[hidden] { display: none; }
 #presets button[aria-pressed="true"] {
   color: var(--accent-ink);
@@ -604,7 +603,6 @@ tr.base td { background: var(--inset); }
 .prediction-selected { color: var(--accent); font-weight: 700; background: var(--inset); }
 #reproduce .foot-grid h3 { margin: 0 0 .45rem; }
 @media (max-width: 640px) {
-  #training .flow { grid-template-columns: minmax(0, 1fr); }
   .prediction-matrix { font-size: .82rem; }
 }
 
@@ -624,4 +622,46 @@ tr.base td { background: var(--inset); }
   gap: .65rem 1.5rem;
   border-top: 1px solid var(--line);
   padding-top: 1rem;
+}
+
+.split-table th:first-child { width: 13rem; }
+.split-table td:nth-child(2) { font-family: var(--mono); }
+.training-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.2rem;
+}
+.training-stage {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 3vw, 1.45rem);
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.training-stage h3 { margin: 0; }
+.training-stage p { color: var(--muted); margin: .6rem 0 1rem; }
+.training-stage dl {
+  display: grid;
+  gap: .2rem .9rem;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.55fr);
+  align-items: baseline;
+  margin: auto 0 0;
+  padding: .8rem;
+  border-radius: .45rem;
+  background: var(--inset);
+  font-size: .85rem;
+}
+.training-stage dt { color: var(--muted); }
+.training-stage dd { margin: 0; overflow-wrap: anywhere; }
+.training-note { border-left: 2px solid var(--accent); padding-left: .85rem; }
+@media (max-width: 760px) {
+  .training-stages { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 510px) {
+  .split-table { min-width: 0; }
+  .split-table th:first-child { width: auto; }
+  .training-stage dl { grid-template-columns: minmax(0, 1fr); }
+  .training-stage dd + dt { margin-top: .45rem; }
 }
