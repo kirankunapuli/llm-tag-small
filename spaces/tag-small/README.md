@@ -8,9 +8,9 @@ pinned: false
 license: mit
 short_description: A 22M encoder tags paychecks and rent, int8 in-browser
 models:
-  - kirankunapuli/txn-tuple-tagger
+  - kirankunapuli/transaction-routing-encoder
 datasets:
-  - kirankunapuli/txn-tuples
+  - kirankunapuli/transaction-routing-labels
 ---
 
 # llm-tag-small

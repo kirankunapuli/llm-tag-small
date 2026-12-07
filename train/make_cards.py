@@ -14,8 +14,8 @@ SPACE = ROOT / "spaces" / "tag-small"
 
 GH = "https://github.com/kirankunapuli/llm-tag-small"
 DEMO = "https://kirankunapuli-llm-tag-small.static.hf.space"
-DATASET = "kirankunapuli/txn-tuples"
-MODEL = "kirankunapuli/txn-tuple-tagger"
+DATASET = "kirankunapuli/transaction-routing-labels"
+MODEL = "kirankunapuli/transaction-routing-encoder"
 
 
 def pct(x: float) -> str:
@@ -231,7 +231,7 @@ tags:
   - distillation
   - weak-supervision
   - synthetic
-pretty_name: Transaction Tuples (paycheck / rent)
+pretty_name: Transaction Routing Labels
 size_categories:
   - 10K<n<100K
 configs:
@@ -245,7 +245,7 @@ configs:
         path: gold_holdout.teacher.jsonl
 ---
 
-# Transaction Tuples — paycheck / rent
+# Transaction Routing Labels
 
 Synthetic transaction records for a three-way routing task: **paycheck**, **rent**, or
 **other**. Built to study teacher–student labelling, so every row carries a latent
@@ -340,7 +340,7 @@ tags:
   - transactions
 ---
 
-# txn-tuple-tagger
+# transaction-routing-encoder
 
 A {d['size_mb']:.2f} MB int8 ONNX encoder that labels a normalised transaction tuple as
 **other**, **paycheck** or **rent**. Fine-tuned from

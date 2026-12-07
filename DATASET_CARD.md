@@ -9,7 +9,7 @@ tags:
   - distillation
   - weak-supervision
   - synthetic
-pretty_name: Transaction Tuples (paycheck / rent)
+pretty_name: Transaction Routing Labels
 size_categories:
   - 10K<n<100K
 configs:
@@ -23,7 +23,7 @@ configs:
         path: gold_holdout.teacher.jsonl
 ---
 
-# Transaction Tuples — paycheck / rent
+# Transaction Routing Labels
 
 Synthetic transaction records for a three-way routing task: **paycheck**, **rent**, or
 **other**. Built to study teacher–student labelling, so every row carries a latent

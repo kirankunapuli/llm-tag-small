@@ -4,7 +4,7 @@ library_name: transformers
 pipeline_tag: text-classification
 base_model: sentence-transformers/all-MiniLM-L6-v2
 datasets:
-  - kirankunapuli/txn-tuples
+  - kirankunapuli/transaction-routing-labels
 tags:
   - onnx
   - int8
@@ -13,12 +13,12 @@ tags:
   - transactions
 ---
 
-# txn-tuple-tagger
+# transaction-routing-encoder
 
 A 23.06 MB int8 ONNX encoder that labels a normalised transaction tuple as
 **other**, **paycheck** or **rent**. Fine-tuned from
 [`sentence-transformers/all-MiniLM-L6-v2`](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
-on teacher-generated labels from [kirankunapuli/txn-tuples](https://huggingface.co/datasets/kirankunapuli/txn-tuples),
+on teacher-generated labels from [kirankunapuli/transaction-routing-labels](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels),
 and small enough to run in a browser tab.
 
 Part of [llm-tag-small](https://github.com/kirankunapuli/llm-tag-small) · [live demo](https://kirankunapuli-llm-tag-small.static.hf.space).
@@ -100,8 +100,8 @@ env.allowLocalModels = true;
 env.allowRemoteModels = false;
 env.localModelPath = "./";
 
-const tok = await AutoTokenizer.from_pretrained("kirankunapuli/txn-tuple-tagger");
-const model = await AutoModel.from_pretrained("kirankunapuli/txn-tuple-tagger", { dtype: "q8" });
+const tok = await AutoTokenizer.from_pretrained("kirankunapuli/transaction-routing-encoder");
+const model = await AutoModel.from_pretrained("kirankunapuli/transaction-routing-encoder", { dtype: "q8" });
 const out = await model(await tok("debit | WEB | OAKRIDGE APARTMENTS RENT | very_high | recurring"));
 const [other, paycheck, rent] = out.logits.data;   // logits, apply softmax for probabilities
 ```

@@ -3,7 +3,7 @@
 Teaching a 22M-parameter encoder to read a bank statement — then measuring the blind
 spots it inherited from the model that labelled its training data.
 
-**[Live demo](https://kirankunapuli-llm-tag-small.static.hf.space)** · **[Dataset](https://huggingface.co/datasets/kirankunapuli/txn-tuples)** · **[Model](https://huggingface.co/kirankunapuli/txn-tuple-tagger)**
+**[Live demo](https://kirankunapuli-llm-tag-small.static.hf.space)** · **[Dataset](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels)** · **[Model](https://huggingface.co/kirankunapuli/transaction-routing-encoder)**
 
 ## The experiment
 
