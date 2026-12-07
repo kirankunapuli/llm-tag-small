@@ -1,0 +1,1167 @@
+{
+  "base": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "device": "NVIDIA GeForce RTX 3090",
+  "torch": "2.6.0+cu124",
+  "batch_size": 64,
+  "epochs": 4,
+  "lr": 4e-05,
+  "training_rows": 2400,
+  "label_counts": {
+    "rules": {
+      "paycheck": 689,
+      "other": 1388,
+      "rent": 323
+    },
+    "ministral": {
+      "paycheck": 929,
+      "other": 1138,
+      "rent": 333
+    }
+  },
+  "runs": [
+    {
+      "source": "rules",
+      "seed": 11,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2197,
+          "accuracy": 0.7323333333333333,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 551,
+              "rent": 0,
+              "other": 323
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 437,
+              "other": 210
+            },
+            "other": {
+              "paycheck": 154,
+              "rent": 116,
+              "other": 1209
+            }
+          },
+          "macro_f1": 0.7256473146078362,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.7815602836879433,
+              "recall": 0.6304347826086957,
+              "f1": 0.6979100696643445
+            },
+            "rent": {
+              "n": 647,
+              "precision": 0.7902350813743219,
+              "recall": 0.6754250386398764,
+              "f1": 0.7283333333333334
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.6940298507462687,
+              "recall": 0.8174442190669371,
+              "f1": 0.7506985408258305
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1021,
+          "accuracy": 0.7355907780979827,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 366,
+              "rent": 0,
+              "other": 160
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 91,
+              "other": 91
+            },
+            "other": {
+              "paycheck": 67,
+              "rent": 49,
+              "other": 564
+            }
+          },
+          "macro_f1": 0.6943425135110314,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.8452655889145496,
+              "recall": 0.6958174904942965,
+              "f1": 0.7632950990615224
+            },
+            "rent": {
+              "n": 182,
+              "precision": 0.65,
+              "recall": 0.5,
+              "f1": 0.5652173913043478
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.6920245398773006,
+              "recall": 0.8294117647058824,
+              "f1": 0.7545150501672241
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "generated": {
+          "n": 360,
+          "correct": 165,
+          "accuracy": 0.4583333333333333,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 71,
+              "rent": 0,
+              "other": 49
+            },
+            "rent": {
+              "paycheck": 2,
+              "rent": 28,
+              "other": 90
+            },
+            "other": {
+              "paycheck": 29,
+              "rent": 25,
+              "other": 66
+            }
+          },
+          "macro_f1": 0.4564976359196013,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.696078431372549,
+              "recall": 0.5916666666666667,
+              "f1": 0.6396396396396397
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.5283018867924528,
+              "recall": 0.23333333333333334,
+              "f1": 0.3236994219653179
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.32195121951219513,
+              "recall": 0.55,
+              "f1": 0.40615384615384614
+            }
+          },
+          "teacher_agreement": 0.8083333333333333
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 150,
+          "accuracy": 0.4934210526315789,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 66,
+              "rent": 0,
+              "other": 40
+            },
+            "rent": {
+              "paycheck": 1,
+              "rent": 27,
+              "other": 70
+            },
+            "other": {
+              "paycheck": 21,
+              "rent": 22,
+              "other": 57
+            }
+          },
+          "macro_f1": 0.49157520068145405,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.75,
+              "recall": 0.6226415094339622,
+              "f1": 0.6804123711340206
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.5510204081632653,
+              "recall": 0.2755102040816326,
+              "f1": 0.3673469387755102
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.3413173652694611,
+              "recall": 0.57,
+              "f1": 0.42696629213483145
+            }
+          },
+          "teacher_agreement": 0.7960526315789473
+        }
+      }
+    },
+    {
+      "source": "rules",
+      "seed": 22,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2197,
+          "accuracy": 0.7323333333333333,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 551,
+              "rent": 0,
+              "other": 323
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 437,
+              "other": 210
+            },
+            "other": {
+              "paycheck": 154,
+              "rent": 116,
+              "other": 1209
+            }
+          },
+          "macro_f1": 0.7256473146078362,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.7815602836879433,
+              "recall": 0.6304347826086957,
+              "f1": 0.6979100696643445
+            },
+            "rent": {
+              "n": 647,
+              "precision": 0.7902350813743219,
+              "recall": 0.6754250386398764,
+              "f1": 0.7283333333333334
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.6940298507462687,
+              "recall": 0.8174442190669371,
+              "f1": 0.7506985408258305
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1021,
+          "accuracy": 0.7355907780979827,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 366,
+              "rent": 0,
+              "other": 160
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 91,
+              "other": 91
+            },
+            "other": {
+              "paycheck": 67,
+              "rent": 49,
+              "other": 564
+            }
+          },
+          "macro_f1": 0.6943425135110314,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.8452655889145496,
+              "recall": 0.6958174904942965,
+              "f1": 0.7632950990615224
+            },
+            "rent": {
+              "n": 182,
+              "precision": 0.65,
+              "recall": 0.5,
+              "f1": 0.5652173913043478
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.6920245398773006,
+              "recall": 0.8294117647058824,
+              "f1": 0.7545150501672241
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "generated": {
+          "n": 360,
+          "correct": 168,
+          "accuracy": 0.4666666666666667,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 62,
+              "rent": 0,
+              "other": 58
+            },
+            "rent": {
+              "paycheck": 1,
+              "rent": 28,
+              "other": 91
+            },
+            "other": {
+              "paycheck": 23,
+              "rent": 19,
+              "other": 78
+            }
+          },
+          "macro_f1": 0.4622796040777068,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.7209302325581395,
+              "recall": 0.5166666666666667,
+              "f1": 0.6019417475728155
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.5957446808510638,
+              "recall": 0.23333333333333334,
+              "f1": 0.33532934131736525
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.3436123348017621,
+              "recall": 0.65,
+              "f1": 0.4495677233429395
+            }
+          },
+          "teacher_agreement": 0.8694444444444445
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 151,
+          "accuracy": 0.4967105263157895,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 56,
+              "rent": 0,
+              "other": 50
+            },
+            "rent": {
+              "paycheck": 1,
+              "rent": 27,
+              "other": 70
+            },
+            "other": {
+              "paycheck": 15,
+              "rent": 17,
+              "other": 68
+            }
+          },
+          "macro_f1": 0.4939057985030449,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.7777777777777778,
+              "recall": 0.5283018867924528,
+              "f1": 0.6292134831460674
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.6136363636363636,
+              "recall": 0.2755102040816326,
+              "f1": 0.38028169014084506
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.3617021276595745,
+              "recall": 0.68,
+              "f1": 0.4722222222222222
+            }
+          },
+          "teacher_agreement": 0.868421052631579
+        }
+      }
+    },
+    {
+      "source": "rules",
+      "seed": 33,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2197,
+          "accuracy": 0.7323333333333333,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 551,
+              "rent": 0,
+              "other": 323
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 437,
+              "other": 210
+            },
+            "other": {
+              "paycheck": 154,
+              "rent": 116,
+              "other": 1209
+            }
+          },
+          "macro_f1": 0.7256473146078362,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.7815602836879433,
+              "recall": 0.6304347826086957,
+              "f1": 0.6979100696643445
+            },
+            "rent": {
+              "n": 647,
+              "precision": 0.7902350813743219,
+              "recall": 0.6754250386398764,
+              "f1": 0.7283333333333334
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.6940298507462687,
+              "recall": 0.8174442190669371,
+              "f1": 0.7506985408258305
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1021,
+          "accuracy": 0.7355907780979827,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 366,
+              "rent": 0,
+              "other": 160
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 91,
+              "other": 91
+            },
+            "other": {
+              "paycheck": 67,
+              "rent": 49,
+              "other": 564
+            }
+          },
+          "macro_f1": 0.6943425135110314,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.8452655889145496,
+              "recall": 0.6958174904942965,
+              "f1": 0.7632950990615224
+            },
+            "rent": {
+              "n": 182,
+              "precision": 0.65,
+              "recall": 0.5,
+              "f1": 0.5652173913043478
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.6920245398773006,
+              "recall": 0.8294117647058824,
+              "f1": 0.7545150501672241
+            }
+          },
+          "teacher_agreement": 1.0
+        },
+        "generated": {
+          "n": 360,
+          "correct": 162,
+          "accuracy": 0.45,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 57,
+              "rent": 0,
+              "other": 63
+            },
+            "rent": {
+              "paycheck": 1,
+              "rent": 24,
+              "other": 95
+            },
+            "other": {
+              "paycheck": 21,
+              "rent": 18,
+              "other": 81
+            }
+          },
+          "macro_f1": 0.44013803326616235,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.7215189873417721,
+              "recall": 0.475,
+              "f1": 0.5728643216080402
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.5714285714285714,
+              "recall": 0.2,
+              "f1": 0.2962962962962963
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.3389121338912134,
+              "recall": 0.675,
+              "f1": 0.45125348189415043
+            }
+          },
+          "teacher_agreement": 0.9027777777777778
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 146,
+          "accuracy": 0.48026315789473684,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 53,
+              "rent": 0,
+              "other": 53
+            },
+            "rent": {
+              "paycheck": 1,
+              "rent": 23,
+              "other": 74
+            },
+            "other": {
+              "paycheck": 14,
+              "rent": 16,
+              "other": 70
+            }
+          },
+          "macro_f1": 0.47211409901232876,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.7794117647058824,
+              "recall": 0.5,
+              "f1": 0.6091954022988506
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.5897435897435898,
+              "recall": 0.23469387755102042,
+              "f1": 0.3357664233576642
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.3553299492385787,
+              "recall": 0.7,
+              "f1": 0.4713804713804714
+            }
+          },
+          "teacher_agreement": 0.8980263157894737
+        }
+      }
+    },
+    {
+      "source": "ministral",
+      "seed": 11,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2658,
+          "accuracy": 0.886,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 817,
+              "rent": 0,
+              "other": 57
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 562,
+              "other": 85
+            },
+            "other": {
+              "paycheck": 199,
+              "rent": 1,
+              "other": 1279
+            }
+          },
+          "macro_f1": 0.8918482833007388,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.8041338582677166,
+              "recall": 0.9347826086956522,
+              "f1": 0.8645502645502645
+            },
+            "rent": {
+              "n": 647,
+              "precision": 0.9982238010657194,
+              "recall": 0.8686244204018547,
+              "f1": 0.9289256198347108
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.900070372976777,
+              "recall": 0.8647734956051386,
+              "f1": 0.8820689655172413
+            }
+          },
+          "teacher_agreement": 0.9216666666666666
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1248,
+          "accuracy": 0.899135446685879,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 505,
+              "rent": 0,
+              "other": 21
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 149,
+              "other": 33
+            },
+            "other": {
+              "paycheck": 86,
+              "rent": 0,
+              "other": 594
+            }
+          },
+          "macro_f1": 0.8996960424169692,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.8544839255499154,
+              "recall": 0.9600760456273765,
+              "f1": 0.9042076991942704
+            },
+            "rent": {
+              "n": 182,
+              "precision": 1.0,
+              "recall": 0.8186813186813187,
+              "f1": 0.9003021148036254
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.9166666666666666,
+              "recall": 0.8735294117647059,
+              "f1": 0.8945783132530121
+            }
+          },
+          "teacher_agreement": 0.9243515850144092
+        },
+        "generated": {
+          "n": 360,
+          "correct": 239,
+          "accuracy": 0.6638888888888889,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 120,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 44,
+              "other": 76
+            },
+            "other": {
+              "paycheck": 40,
+              "rent": 5,
+              "other": 75
+            }
+          },
+          "macro_f1": 0.6437861504566018,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.75,
+              "recall": 1.0,
+              "f1": 0.8571428571428571
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.8979591836734694,
+              "recall": 0.36666666666666664,
+              "f1": 0.5207100591715976
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.4966887417218543,
+              "recall": 0.625,
+              "f1": 0.5535055350553506
+            }
+          },
+          "teacher_agreement": 0.7083333333333334
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 209,
+          "accuracy": 0.6875,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 106,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 39,
+              "other": 59
+            },
+            "other": {
+              "paycheck": 33,
+              "rent": 3,
+              "other": 64
+            }
+          },
+          "macro_f1": 0.6654800036606571,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.762589928057554,
+              "recall": 1.0,
+              "f1": 0.8653061224489796
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.9285714285714286,
+              "recall": 0.3979591836734694,
+              "f1": 0.5571428571428572
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.5203252032520326,
+              "recall": 0.64,
+              "f1": 0.5739910313901345
+            }
+          },
+          "teacher_agreement": 0.7302631578947368
+        }
+      }
+    },
+    {
+      "source": "ministral",
+      "seed": 22,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2646,
+          "accuracy": 0.882,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 826,
+              "rent": 0,
+              "other": 48
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 560,
+              "other": 87
+            },
+            "other": {
+              "paycheck": 219,
+              "rent": 0,
+              "other": 1260
+            }
+          },
+          "macro_f1": 0.888537406723415,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.7904306220095694,
+              "recall": 0.9450800915331807,
+              "f1": 0.8608650338718082
+            },
+            "rent": {
+              "n": 647,
+              "precision": 1.0,
+              "recall": 0.865533230293663,
+              "f1": 0.927920463960232
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.9032258064516129,
+              "recall": 0.8519269776876268,
+              "f1": 0.8768267223382046
+            }
+          },
+          "teacher_agreement": 0.9196666666666666
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1242,
+          "accuracy": 0.8948126801152738,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 509,
+              "rent": 0,
+              "other": 17
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 146,
+              "other": 36
+            },
+            "other": {
+              "paycheck": 93,
+              "rent": 0,
+              "other": 587
+            }
+          },
+          "macro_f1": 0.8940400371121701,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.845514950166113,
+              "recall": 0.967680608365019,
+              "f1": 0.9024822695035462
+            },
+            "rent": {
+              "n": 182,
+              "precision": 1.0,
+              "recall": 0.8021978021978022,
+              "f1": 0.8902439024390244
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.9171875,
+              "recall": 0.8632352941176471,
+              "f1": 0.8893939393939394
+            }
+          },
+          "teacher_agreement": 0.9229106628242075
+        },
+        "generated": {
+          "n": 360,
+          "correct": 228,
+          "accuracy": 0.6333333333333333,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 120,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 39,
+              "other": 81
+            },
+            "other": {
+              "paycheck": 39,
+              "rent": 12,
+              "other": 69
+            }
+          },
+          "macro_f1": 0.6091555052505816,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.7547169811320755,
+              "recall": 1.0,
+              "f1": 0.8602150537634409
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.7647058823529411,
+              "recall": 0.325,
+              "f1": 0.45614035087719296
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.46,
+              "recall": 0.575,
+              "f1": 0.5111111111111111
+            }
+          },
+          "teacher_agreement": 0.7138888888888889
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 199,
+          "accuracy": 0.6546052631578947,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 106,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 34,
+              "other": 64
+            },
+            "other": {
+              "paycheck": 31,
+              "rent": 10,
+              "other": 59
+            }
+          },
+          "macro_f1": 0.6268164016794983,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.7737226277372263,
+              "recall": 1.0,
+              "f1": 0.8724279835390947
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.7727272727272727,
+              "recall": 0.3469387755102041,
+              "f1": 0.4788732394366197
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.4796747967479675,
+              "recall": 0.59,
+              "f1": 0.5291479820627802
+            }
+          },
+          "teacher_agreement": 0.7401315789473685
+        }
+      }
+    },
+    {
+      "source": "ministral",
+      "seed": 33,
+      "evaluation": {
+        "template_full": {
+          "n": 3000,
+          "correct": 2619,
+          "accuracy": 0.873,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 817,
+              "rent": 0,
+              "other": 57
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 543,
+              "other": 104
+            },
+            "other": {
+              "paycheck": 220,
+              "rent": 0,
+              "other": 1259
+            }
+          },
+          "macro_f1": 0.8787433750089665,
+          "per_label": {
+            "paycheck": {
+              "n": 874,
+              "precision": 0.7878495660559306,
+              "recall": 0.9347826086956522,
+              "f1": 0.8550497121925693
+            },
+            "rent": {
+              "n": 647,
+              "precision": 1.0,
+              "recall": 0.839258114374034,
+              "f1": 0.9126050420168067
+            },
+            "other": {
+              "n": 1479,
+              "precision": 0.8866197183098592,
+              "recall": 0.8512508451656524,
+              "f1": 0.8685753708175232
+            }
+          },
+          "teacher_agreement": 0.9266666666666666
+        },
+        "template_unseen_teacher": {
+          "n": 1388,
+          "correct": 1233,
+          "accuracy": 0.888328530259366,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 505,
+              "rent": 0,
+              "other": 21
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 142,
+              "other": 40
+            },
+            "other": {
+              "paycheck": 94,
+              "rent": 0,
+              "other": 586
+            }
+          },
+          "macro_f1": 0.8858387215818347,
+          "per_label": {
+            "paycheck": {
+              "n": 526,
+              "precision": 0.8430717863105175,
+              "recall": 0.9600760456273765,
+              "f1": 0.8977777777777778
+            },
+            "rent": {
+              "n": 182,
+              "precision": 1.0,
+              "recall": 0.7802197802197802,
+              "f1": 0.8765432098765432
+            },
+            "other": {
+              "n": 680,
+              "precision": 0.9057187017001546,
+              "recall": 0.861764705882353,
+              "f1": 0.8831951770911831
+            }
+          },
+          "teacher_agreement": 0.9293948126801153
+        },
+        "generated": {
+          "n": 360,
+          "correct": 230,
+          "accuracy": 0.6388888888888888,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 120,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 36,
+              "other": 84
+            },
+            "other": {
+              "paycheck": 36,
+              "rent": 10,
+              "other": 74
+            }
+          },
+          "macro_f1": 0.6118914192899216,
+          "per_label": {
+            "paycheck": {
+              "n": 120,
+              "precision": 0.7692307692307693,
+              "recall": 1.0,
+              "f1": 0.8695652173913043
+            },
+            "rent": {
+              "n": 120,
+              "precision": 0.782608695652174,
+              "recall": 0.3,
+              "f1": 0.43373493975903615
+            },
+            "other": {
+              "n": 120,
+              "precision": 0.46835443037974683,
+              "recall": 0.6166666666666667,
+              "f1": 0.5323741007194245
+            }
+          },
+          "teacher_agreement": 0.725
+        },
+        "generated_reviewed": {
+          "n": 304,
+          "correct": 202,
+          "accuracy": 0.6644736842105263,
+          "confusion": {
+            "paycheck": {
+              "paycheck": 106,
+              "rent": 0,
+              "other": 0
+            },
+            "rent": {
+              "paycheck": 0,
+              "rent": 33,
+              "other": 65
+            },
+            "other": {
+              "paycheck": 29,
+              "rent": 8,
+              "other": 63
+            }
+          },
+          "macro_f1": 0.6357065908749305,
+          "per_label": {
+            "paycheck": {
+              "n": 106,
+              "precision": 0.7851851851851852,
+              "recall": 1.0,
+              "f1": 0.8796680497925311
+            },
+            "rent": {
+              "n": 98,
+              "precision": 0.8048780487804879,
+              "recall": 0.336734693877551,
+              "f1": 0.4748201438848921
+            },
+            "other": {
+              "n": 100,
+              "precision": 0.4921875,
+              "recall": 0.63,
+              "f1": 0.5526315789473685
+            }
+          },
+          "teacher_agreement": 0.75
+        }
+      }
+    }
+  ],
+  "means": {
+    "rules": {
+      "template_full": {
+        "accuracy": 0.7323333333333333,
+        "macro_f1": 0.7256473146078362,
+        "teacher_agreement": 1.0
+      },
+      "template_unseen_teacher": {
+        "accuracy": 0.7355907780979827,
+        "macro_f1": 0.6943425135110314,
+        "teacher_agreement": 1.0
+      },
+      "generated": {
+        "accuracy": 0.4583333333333333,
+        "macro_f1": 0.45297175775449017,
+        "teacher_agreement": 0.8601851851851852
+      },
+      "generated_reviewed": {
+        "accuracy": 0.4901315789473684,
+        "macro_f1": 0.4858650327322759,
+        "teacher_agreement": 0.8541666666666666
+      }
+    },
+    "ministral": {
+      "template_full": {
+        "accuracy": 0.8803333333333333,
+        "macro_f1": 0.8863763550110401,
+        "teacher_agreement": 0.9226666666666666
+      },
+      "template_unseen_teacher": {
+        "accuracy": 0.8940922190201729,
+        "macro_f1": 0.8931916003703246,
+        "teacher_agreement": 0.925552353506244
+      },
+      "generated": {
+        "accuracy": 0.6453703703703704,
+        "macro_f1": 0.621611024999035,
+        "teacher_agreement": 0.7157407407407408
+      },
+      "generated_reviewed": {
+        "accuracy": 0.668859649122807,
+        "macro_f1": 0.6426676654050286,
+        "teacher_agreement": 0.7401315789473685
+      }
+    }
+  }
+}

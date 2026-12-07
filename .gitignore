@@ -5,3 +5,6 @@ data/*.jsonl
 __pycache__/
 *.pyc
 .DS_Store
+student_ministral/
+results/teacher/classifications.json
+results/teacher/generated_cases/

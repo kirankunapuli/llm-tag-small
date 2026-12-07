@@ -45,10 +45,11 @@ def load(path: Path, gold: bool, dedupe: bool = True) -> list[tuple[str, int]]:
     return out
 
 
-def batches(rows, bs, tok, shuffle):
+def batches(rows, bs, tok, shuffle, drop_last=True):
     if shuffle:
         random.shuffle(rows)
-    for i in range(0, len(rows) - bs + 1, bs):
+    stop = len(rows) - bs + 1 if drop_last else len(rows)
+    for i in range(0, stop, bs):
         chunk = rows[i:i + bs]
         enc = tok([t for t, _ in chunk], padding=True, truncation=True, max_length=64, return_tensors="pt")
         yield enc, torch.tensor([y for _, y in chunk])
@@ -61,7 +62,7 @@ def predict(model, tok, rows, bs=256):
     for i in range(0, len(rows), bs):
         chunk = rows[i:i + bs]
         enc = tok([t for t, _ in chunk], padding=True, truncation=True, max_length=64, return_tensors="pt")
-        preds.extend(model(**enc).logits.argmax(-1).tolist())
+        preds.extend(model(**enc.to(model.device)).logits.argmax(-1).tolist())
     return preds
 
 

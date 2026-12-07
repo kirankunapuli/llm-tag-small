@@ -1,17 +1,8 @@
-"""Pattern teacher: a deterministic stand-in for the frozen 8B labeler.
+"""Deterministic rule teacher for the original browser experiment.
 
-The real workflow sends a prompted tuple to Ministral-3-8B-Instruct and reads a
-yes/no score at threshold 0.5. That needs a GPU and a licence we do not have in
-a browser demo, so this file keeps the *interface* and replaces the model with an
-explicit rule table. Every coefficient below is visible on the Space page.
-
-Two properties are deliberate, because they are what the real prompt did:
-
-* the teacher never reads ``history_bucket`` (the real prompt ran with
-  ``use_history = false``), so it cannot separate a recurring salary deposit from
-  a one-off credit with the same descriptor;
-* it is a keyword matcher, so ``PAYROLL`` inside a payday-advance descriptor
-  fires as hard as ``PAYROLL`` inside an employer descriptor.
+The rules use descriptor substrings, direction, rail code, and amount bucket.
+For example, a PAYROLL substring fires for employers and payday lenders. The
+paired GPU benchmark supplies the same four fields to Ministral 3 8B Instruct.
 """
 
 from __future__ import annotations

@@ -1,0 +1,12 @@
+{
+  "model": "ministral-3:8b-instruct-2512-q8_0",
+  "digest": "51a27715a326ffb1e240d5b92de9e977537a5378badf5415737698e1dd83fa83",
+  "ollama": "0.20.0",
+  "tag_prompt": "Classify each independent bank statement row from the account holder's perspective.\nP = received wages, salary, or earned gig-work payout.\nR = outgoing residential rent payment.\nO = other, including loan advances, refunds and reversals, reimbursements, merchant sales settlements, rental deposits, insurance, mortgage payments, and non-housing rentals.\nThe fields after the ID are direction, rail code, statement descriptor, and amount bucket. Use all four fields. Return a JSON object mapping every ID to its class code.",
+  "generation_prompt": "Write exactly twelve short descriptors as if the same fictional transaction\nwere processed by different banks and counterparties. Use 6–45 characters per\ndescriptor, in uppercase. Use plain statement text like \"WEB FERNROOK 842 PMT\"\nor \"ACH OLD MILL SVCS CCD\". Use only letters, digits, spaces, hyphens and common\nstatement punctuation. Avoid Markdown and arrows. Keep the transaction and\ndirection consistent.\nInvent company and processor names or short reference codes. Avoid actual brands,\npersonal names, addresses, account numbers, dollar amounts, or explanatory prose.\nOrder: 4 descriptors with clear category clues, then 4 with abbreviated or indirect\nclues, then 4 with only a fictional alias or a short reference. Within each group,\nuse different wording rather than changing only the reference ID.",
+  "scenario_sha256": "80452b09c8e9524b70f3f2cb91375e10c733c3536c5b4080a535cbe1d20f18a7",
+  "review_sha256": "80cf5f7cc4fc074fee123e18103dcaa0e34b8012dd0fde69790ab0f22070d199",
+  "batch_size": 12,
+  "student_training_rows": 2400,
+  "script_sha256": "184a3697240444ea4991d9056344fb9833000aa8f2931503ad630bb822cf6248"
+}

@@ -32,7 +32,7 @@ def family_table(d: dict) -> str:
 
 def audit_table(d: dict) -> str:
     a = d["audit"]
-    lines = ["| training labels | rows read by a human | agreement with teacher | human-gold accuracy | hard families |",
+    lines = ["| training labels | labels replaced | agreement with teacher | template-reference accuracy | hard families |",
              "|---|---:|---:|---:|---:|"]
     for r in a["rows"]:
         human = "—" if r["human"] == 0 else f"{r['human']:,}"
@@ -67,7 +67,15 @@ spots it inherited from the labeller that produced its training data.
 
 **[Live demo]({DEMO})** · **[Dataset](https://huggingface.co/datasets/{DATASET})** · **[Model](https://huggingface.co/{MODEL})**
 
-## The experiment
+## Ministral 3 benchmark
+
+The v2 experiment compares the rules with Ministral 3 8B Instruct on a local RTX 3090.
+Two sets of MiniLM students learn from the two teachers using the same inputs. The
+original template corpus and browser encoder are the rule baseline.
+
+[Results, data lineage, and reproduction](experiments/README.md)
+
+## The rule baseline
 
 Transaction routing asks a boring question of every row: is this a paycheck, a rent
 payment, or neither? Labelling that by hand is expensive, so the usual answer is
@@ -94,26 +102,26 @@ This repo runs the whole shape, at laptop scale, on synthetic data:
 
 ## Results
 
-| | agreement with teacher | human-gold accuracy | {n_hard} hard families |
+| | agreement with teacher | template-reference accuracy | {n_hard} hard families |
 |---|---:|---:|---:|
 | teacher itself | — | {pct(t['accuracy'])} | — |
 | student, silver labels only | {base['agree']:.4f} | {pct(base['gold'])} | {pct(base['hard'])} |
-| + random 8% audited | {uni['agree']:.4f} | {pct(uni['gold'])} | {pct(uni['hard'])} |
-| + confidence-targeted 8% audited | {tgt['agree']:.4f} | {pct(tgt['gold'])} | {pct(tgt['hard'])} |
+| + random simulated audit | {uni['agree']:.4f} | {pct(uni['gold'])} | {pct(uni['hard'])} |
+| + confidence-targeted simulated audit | {tgt['agree']:.4f} | {pct(tgt['gold'])} | {pct(tgt['hard'])} |
 
 The student agrees with its teacher on **every** silver row and lands on the
-teacher's human-gold accuracy to the decimal. It did not learn the task; it learned
+teacher's template-reference accuracy to the decimal. It did not learn the task; it learned
 the teacher, including the parts the teacher gets wrong.
 
 ### Spending the audit budget
 
-A human can check {a['budget']:,} tuples — {a['budget'] / a['pool'] * 100:.0f}% of the
+The simulated audit replaces labels for {a['budget']:,} tuples — {a['budget'] / a['pool'] * 100:.0f}% of the
 {a['pool']:,}-tuple pool. Spent at random, that changes nothing: the teacher is still
 the majority label inside each pattern, so the student re-learns the same boundary and
 reproduces the silver model to four decimals.
 
 Spent on the tuples the teacher is least sure about, the same budget reaches
-**{pct(tgt['gold'])}** human-gold accuracy ({gap:+.1f} points) and lifts the {n_hard}
+**{pct(tgt['gold'])}** template-reference accuracy ({gap:+.1f} points) and lifts the {n_hard}
 families the teacher cannot read from **{pct(base['hard'])}** to **{pct(tgt['hard'])}**
 ({hard_gap:+.1f} points). {a['targeted_wrong_share'] * 100:.0f}% of the targeted slice
 turned out to be rows the teacher had labelled wrongly, against
@@ -123,11 +131,10 @@ turned out to be rows the teacher had labelled wrongly, against
 
 {family_table(d)}
 
-Every family the teacher cannot read shares one property: the label is real but the
-wording does not contain a keyword from the rule table. Employer platforms
-(`WORKDAY`, `CERIDIAN`, `DAYFORCE`, `PAYCOM`), property managers
-(`TRICON RESIDENTIAL MGMT`), and misspellings all fail the same way — silently, at
-scale, in whichever slice of the population uses them.
+The failures include missed payroll and rent descriptors and false positives
+from loans, reversals, and refunds. Employer platforms such as `WORKDAY` and
+`CERIDIAN` lack the rule table's recognized payroll terms. `PAYROLL` and `RENT`
+can also appear in transactions whose underlying purpose differs.
 
 ### By deployment archetype
 
@@ -167,16 +174,13 @@ About four minutes per training run on eight CPU threads; no GPU required.
 
 - **Synthetic corpus.** {c['families']} families with fixed latent labels. Real statements are longer-tailed and
   far messier; the absolute numbers here are not a forecast.
-- **Stand-in teacher.** A production pipeline labels with a frozen instruction model.
-  A language model cannot run in a static page, so the teacher here is a rule table
-  with the same interface and the same class of blind spot. The blind spots are
-  modelled; the language understanding is not.
+- **Browser demo.** The live browser comparison uses the rule table. The
+  GPU benchmark records actual Ministral predictions for inspection in the Space.
 - **No institution involved.** No bank, lender or marketplace dataset or model was
   measured. The archetype slice is a synthetic slice of a synthetic corpus.
-- **Agreement is inflated by the corpus.** {c['rows']:,} rows over {c['unique_tuples']:,} distinct tuples is small
-  enough for a 22M encoder to nearly memorise. On a corpus with hundreds of thousands
-  of descriptors, agreement falls well below 1.0 — and the lesson survives, because
-  the errors still come from the teacher.
+- **Original input overlap.** Of the original 3,000 holdout rows, 1,391 repeat
+  exact student inputs from training. The v2 training cohort excludes every
+  exact teacher input from both holdouts.
 - **Uncalibrated confidence.** The student is consistently sharper than its teacher on
   identical input. Compare orderings, not thresholds.
 - **One seed, one split.** Differences under about a point are noise.
@@ -190,14 +194,14 @@ Code MIT; synthetic data CC BY 4.0.
 
     # ------------------------------------------------------------- Space card
     (SPACE / "README.md").write_text(f"""---
-title: llm-tag-small
+title: Transaction Tagging Lab
 emoji: 🏷️
 colorFrom: indigo
 colorTo: blue
 sdk: static
 pinned: false
 license: mit
-short_description: A 22M encoder tags paychecks and rent, int8 in-browser
+short_description: Detecting paychecks and rent in bank transactions
 models:
   - {MODEL}
 datasets:
@@ -206,14 +210,17 @@ datasets:
 
 # llm-tag-small
 
-An independent experiment in teacher–student labelling, running entirely in the browser.
+An independent benchmark of rules and Ministral 3 8B Instruct for detecting
+paychecks and residential rent in synthetic bank transactions. The teacher and
+matched student comparisons run offline on an RTX 3090. The interactive demo
+runs the original rule-trained MiniLM encoder as int8 ONNX in the browser.
 
 A 22M-parameter MiniLM encoder is fine-tuned on labels from a published rule teacher,
 quantised to {d['size_mb']:.0f} MB of int8 ONNX, and served by transformers.js. The page scores it
-against a human-gold holdout and shows where it inherited the teacher's mistakes.
+against a template holdout and shows where it inherited the teacher's mistakes.
 
 - student agreement with its teacher: **{base['agree']:.4f}**
-- student accuracy against human gold: **{pct(base['gold'])}** (teacher: {pct(t['accuracy'])})
+- student accuracy against template labels: **{pct(base['gold'])}** (teacher: {pct(t['accuracy'])})
 - after auditing {a['budget']:,} low-confidence tuples: **{pct(tgt['gold'])}**, hard families {pct(base['hard'])} → {pct(tgt['hard'])}
 
 Full pipeline, corpus and caveats: [{GH}]({GH}).
@@ -243,6 +250,14 @@ configs:
         path: silver_test.teacher.jsonl
       - split: gold_holdout
         path: gold_holdout.teacher.jsonl
+  - config_name: llm_teacher_v2
+    data_files:
+      - split: train
+        path: v2/train.jsonl
+      - split: template_holdout
+        path: v2/template_holdout.jsonl
+      - split: generated_holdout
+        path: v2/generated_holdout.jsonl
 ---
 
 # Transaction Routing Labels
@@ -253,6 +268,37 @@ label (ground truth by construction), a weak label from a published rule teacher
 a template family, which is what makes error analysis possible at all.
 
 Part of [llm-tag-small]({GH}). Generated by `data/generate.py`, seed `20261207`.
+
+## LLM teacher benchmark, v2
+
+The `default` configuration contains the original 30,000 template rows. The
+`llm_teacher_v2` configuration adds a matched distillation benchmark with the same
+three labels. Each row includes the reference `label`, the rule prediction `rules`,
+and the actual Ministral prediction `ministral`.
+
+| Split | Rows | Reference labels |
+|---|---:|---|
+| train | 2,400 | Original template families |
+| template_holdout | 3,000 | Original template families |
+| generated_holdout | 360 | 30 fictional scenarios, 12 descriptors each |
+
+The v2 training rows have unique teacher-visible inputs and share no exact
+teacher-visible input with either v2 holdout. The generated holdout uses 120
+transactions per class. Its reference labels come from fictional scenarios
+defined before generation. Ministral 3 8B Instruct wrote the descriptions and
+classified them in separate calls. Classification receives only direction, code,
+descriptor and amount bucket. The `scenario` and `wording` fields document the
+generation context and are empty for template rows. `review_note` marks generated
+rows with scenario conflicts, examples copied from the prompt, or duplicate
+normalized inputs. The full set is available alongside a reviewed evaluation
+slice of 304 rows. Account-like digit sequences are replaced with `REF`.
+The [v2 files](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2)
+include the generation prompts, hardware record, teacher metrics, and per-seed student predictions.
+
+The benchmark uses synthetic data and covers a deliberately chosen set of
+transaction types. Opaque statement text can omit the evidence needed to recover
+a scenario label. The shared writing and labeling model can also introduce
+correlated behavior.
 
 ## Dataset summary
 
@@ -265,8 +311,8 @@ Part of [llm-tag-small]({GH}). Generated by `data/generate.py`, seed `20261207`.
 | teacher accuracy on gold | {pct(t['accuracy'])} |
 | licence | CC BY 4.0 |
 
-Splits are disjoint and drawn with the same family weights; no tuple appears twice
-across splits.
+Splits are sampled from the same families and can repeat exact inputs. In the
+3,000-row template holdout, 1,391 student inputs also appear in training.
 
 ## Schema
 
@@ -352,9 +398,9 @@ Part of [llm-tag-small]({GH}) · [live demo]({DEMO}).
 
 ## Results
 
-Measured on the 3,000-row human-gold holdout, which the model never sees.
+Measured on the 3,000-row template holdout. Of those rows, 1,391 repeat exact student inputs from training.
 
-| model | agreement with teacher | human-gold accuracy | {n_hard} hard families |
+| model | agreement with teacher | template-reference accuracy | {n_hard} hard families |
 |---|---:|---:|---:|
 | rule teacher | — | {pct(t['accuracy'])} | {pct(base['hard'])} |
 | this model, silver labels only | {base['agree']:.4f} | {pct(base['gold'])} | {pct(base['hard'])} |

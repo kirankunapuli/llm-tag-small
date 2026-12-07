@@ -558,3 +558,33 @@ tr.base td { background: var(--inset); }
 .foot-grid ul { list-style: none; margin: 0; padding: 0; }
 .foot-grid li { margin-bottom: .3rem; }
 .foot-note { border-top: 1px solid var(--line); padding-top: 1rem; font-size: .8rem; color: var(--muted); }
+
+#benchmark-summary[hidden] { display: none; }
+
+.transaction-fields {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.statement-field, .transaction-fields .presets { grid-column: 1 / -1; }
+.transaction-fields :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  padding: .5rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: .83rem var(--mono);
+}
+.technical-detail {
+  margin-block: .75rem;
+  padding: .65rem .85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.technical-detail summary { font-weight: 650; cursor: pointer; }
+.technical-detail[open] summary { margin-bottom: .65rem; }
+.rebuild-links { padding-left: 1.2rem; }
+@media (max-width: 640px) {
+  .transaction-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

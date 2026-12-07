@@ -25,9 +25,9 @@ Part of [llm-tag-small](https://github.com/kirankunapuli/llm-tag-small) · [live
 
 ## Results
 
-Measured on the 3,000-row human-gold holdout, which the model never sees.
+Measured on the 3,000-row template holdout. Of those rows, 1,391 repeat exact student inputs from training.
 
-| model | agreement with teacher | human-gold accuracy | 10 hard families |
+| model | agreement with teacher | template-reference accuracy | 10 hard families |
 |---|---:|---:|---:|
 | rule teacher | — | 73.2% | 2.1% |
 | this model, silver labels only | 1.0000 | 73.2% | 2.1% |
