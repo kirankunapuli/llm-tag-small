@@ -1,84 +1,156 @@
 # llm-tag-small
 
-Transaction tagging for bank and lender onboarding, at laptop scale and end to end:
-a teacher labels tuples, a 22M encoder learns the teacher, the encoder ships as int8 ONNX
-in a browser, and the page reports what the student actually learned about the world.
+Teaching a 22M-parameter encoder to read a bank statement — then measuring the blind
+spots it inherited from the model that labelled its training data.
 
-**The finding.** The student reaches 1.000 agreement with its teacher on held-out silver
-labels and 0.862 accuracy against human gold — the same 0.862 the teacher itself scores, per
-family as well as overall. Distillation reproduced the teacher's judgement exactly, bias
-included, and sharpened its confidence while doing it.
+**[Live demo](https://kirankunapuli-llm-tag-small.static.hf.space)** · **[Dataset](https://huggingface.co/datasets/kirankunapuli/txn-tuples)** · **[Model](https://huggingface.co/kirankunapuli/txn-tuple-tagger)**
 
-Then the remedy, at a fixed budget of 1,920 audited tuples:
+## The experiment
 
-| training labels | agreement with teacher | human-gold accuracy | four hard families |
-|---|---|---|---|
-| silver only | 1.000 | 0.862 | 0.154 |
-| silver + random 8% audited | 1.000 | 0.862 | 0.154 |
-| silver + confidence-targeted 8% audited | 0.917 | 0.939 | 0.625 |
+Transaction routing asks a boring question of every row: is this a paycheck, a rent
+payment, or neither? Labelling that by hand is expensive, so the usual answer is
+teacher–student distillation — a large frozen teacher labels normalised tuples at
+scale, a small encoder is fine-tuned on those labels, and the encoder ships at the
+edge.
 
-A random audit slice changes nothing: inside any given pattern the teacher is still the
-majority, so the student keeps copying it. Ranking the pool by teacher confidence and
-spending the same budget there lifts gold accuracy 7.7 points, and the lender archetype from
-0.484 to 0.840. The run that is right about the world is the run that agrees *least* with its
-teacher — which is why agreement is the wrong metric to report.
+The interesting question is not whether the student learns the task. It is whether
+the student learns the *labeler*, errors included, and how much a small amount of
+human labelling can correct.
 
-## What is real here
+This repo runs the whole shape, at laptop scale, on synthetic data:
 
-| real | stand-in |
-|---|---|
-| the tuple schema (descriptor, counterparty key, code, amount bucket, history bucket) | the corpus — 24,000 synthetic rows from 8 template families, seed 20261207 |
-| teacher→student distillation, per-task 0.5 threshold | the teacher — a published rule table, not an 8B model |
-| a fine-tuned `all-MiniLM-L6-v2` (22M) in int8 ONNX, 23 MB | the label distribution — balanced by design, not by production traffic |
-| slice analysis, confusion, audit remedy, occlusion attribution | the archetype slice — a synthetic slice of a synthetic corpus |
+- **Corpus** — 24,000 rows over **25 template families**, collapsing to
+  **17,331 distinct tuples**. Each family has a fixed latent label, so every row is
+  knowable to a careful annotator.
+- **Teacher** — a published rule table over descriptor keywords, direction, rail code
+  and amount bucket. It never reads `history_bucket`, and it matches keywords by
+  substring, so `PAYROLL` inside a payday-advance descriptor fires exactly as hard as
+  `PAYROLL` inside an employer descriptor.
+- **Student** — `sentence-transformers/all-MiniLM-L6-v2` plus a 3-way head, fully
+  fine-tuned, exported to **23.06 MB int8 ONNX** and run in the browser by
+  transformers.js.
 
-The production pipeline this mirrors used `Ministral-3-8B-Instruct` as a frozen teacher with
-8 positive and 8 negative human-gold exemplars per task, `use_history = false`, and a
-`ModernBERT`/`Laya` student. Two of its properties are reproduced deliberately because they
-are the interesting part: the teacher never saw history, and one teacher label per tuple is
-inherited by every transaction row that shares it. Teacher mistakes therefore repeat at scale.
+## Results
+
+| | agreement with teacher | human-gold accuracy | 10 hard families |
+|---|---:|---:|---:|
+| teacher itself | — | 73.2% | — |
+| student, silver labels only | 1.0000 | 73.2% | 2.1% |
+| + random 8% audited | 1.0000 | 73.2% | 2.1% |
+| + confidence-targeted 8% audited | 0.9160 | 81.4% | 34.8% |
+
+The student agrees with its teacher on **every** silver row and lands on the
+teacher's human-gold accuracy to the decimal. It did not learn the task; it learned
+the teacher, including the parts the teacher gets wrong.
+
+### Spending the audit budget
+
+A human can check 1,920 tuples — 11% of the
+17,331-tuple pool. Spent at random, that changes nothing: the teacher is still
+the majority label inside each pattern, so the student re-learns the same boundary and
+reproduces the silver model to four decimals.
+
+Spent on the tuples the teacher is least sure about, the same budget reaches
+**81.4%** human-gold accuracy (+8.2 points) and lifts the 10
+families the teacher cannot read from **2.1%** to **34.8%**
+(+32.7 points). 89% of the targeted slice
+turned out to be rows the teacher had labelled wrongly, against
+25% for the random slice.
+
+### Where the teacher goes wrong
+
+| family | latent label | n | teacher | student | why |
+|---|---|---:|---:|---:|---|
+| `employer_opaque` | paycheck | 127 | 0.0% | 0.0% | payroll platform name, no keyword |
+| `payroll_advance` | other | 109 | 0.0% | 0.0% | <code>PAYROLL</code> fires on a payday lender |
+| `landlord_opaque` | rent | 101 | 0.0% | 0.0% | management company, no rent keyword |
+| `gig_payout` | paycheck | 88 | 0.0% | 0.0% | marketplace payout, no keyword |
+| `landlord_portal` | rent | 57 | 0.0% | 0.0% | portal or unit code only |
+| `employer_llc` | paycheck | 55 | 0.0% | 0.0% | holding company name, no keyword |
+| `payroll_spelled` | paycheck | 53 | 0.0% | 0.0% | payroll misspelt, no keyword |
+| `rent_lease` | rent | 52 | 0.0% | 0.0% | lease language, no rent keyword |
+| `payroll_reversal` | other | 45 | 0.0% | 0.0% | <code>PAYROLL</code> fires on a reversal |
+| `rent_reversal` | other | 66 | 24.2% | 24.2% | rent keyword fires on a refund |
+| `rent_like` | other | 103 | 52.4% | 52.4% | property-shaped debits that are not rent |
+| `insurance` | other | 66 | 74.2% | 74.2% | <code>RENTERS</code> fires the rent rule |
+| `employer_named` | paycheck | 412 | 100.0% | 100.0% | payroll keyword present |
+| `landlord_named` | rent | 341 | 100.0% | 100.0% | rent keyword present |
+| `merchant` | other | 277 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `transfer_in` | other | 263 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `payroll_brand` | paycheck | 139 | 100.0% | 100.0% | the platform brand is the keyword |
+| `utility_bill` | other | 104 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `rent_brand` | rent | 96 | 100.0% | 100.0% | operator name carries rent |
+| `refund` | other | 88 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `mortgage` | other | 87 | 100.0% | 100.0% | no keyword; a loan, not rent |
+| `subscription` | other | 83 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `cash` | other | 78 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `tuition` | other | 64 | 100.0% | 100.0% | no keyword, abstains correctly |
+| `charity` | other | 46 | 100.0% | 100.0% | no keyword, abstains correctly |
+
+Every family the teacher cannot read shares one property: the label is real but the
+wording does not contain a keyword from the rule table. Employer platforms
+(`WORKDAY`, `CERIDIAN`, `DAYFORCE`, `PAYCOM`), property managers
+(`TRICON RESIDENTIAL MGMT`), and misspellings all fail the same way — silently, at
+scale, in whichever slice of the population uses them.
+
+### By deployment archetype
+
+| archetype | n | teacher | student |
+|---|---:|---:|---:|
+| bank | 1232 | 90.4% | 90.4% |
+| lender | 789 | 42.6% | 42.6% |
+| marketplace | 979 | 76.3% | 76.3% |
+
+## Repo layout
+
+```
+data/generate.py     25 template families -> train / silver_test / gold_holdout
+data/teacher.py      the rule table, published in full
+data/build_audit.py  uniform and confidence-ranked audit slices
+train/train_student.py    fine-tune, --audit FILE --replace
+train/export_onnx.py      int8 dynamic quantization, with a parity check
+train/evaluate.py         per-family, per-archetype, confusion
+train/make_data.py        every page number, from results/eval.json
+train/make_cards.py       this README, the Space card, the dataset and model cards
+spaces/tag-small/         the static Space
+```
 
 ## Reproduce
 
 ```bash
-python data/generate.py                                   # 24k / 3k / 3k splits
-python data/teacher.py                                    # silver labels + agreement report
-python data/build_audit.py                                # uniform and confidence-targeted 8% slices
-python train/train_student.py --out student_silver         # 3 epochs, bs 96, lr 4e-5
-python train/train_student.py --audit data/audit_uniform.jsonl  --replace --out student_uniform
-python train/train_student.py --audit data/audit_targeted.jsonl --replace --out student_targeted
-python train/export_onnx.py --model student_silver --out spaces/tag-small/model
-python train/evaluate.py                                  # results/eval.json
-python train/make_data.py                                 # spaces/tag-small/data.json
+python data/generate.py && python data/teacher.py && python data/build_audit.py
+
+python train/train_student.py --out student_silver
+python train/train_student.py --out student_uniform  --audit data/audit_uniform.jsonl  --replace
+python train/train_student.py --out student_targeted --audit data/audit_targeted.jsonl --replace
+
+python train/export_onnx.py --model student_silver
+python train/evaluate.py
+python train/make_data.py && python train/make_cards.py
 ```
 
-CPU only, about 3.5 minutes per training run on 8 threads. Training dedupes to one row per
-tuple (24,000 generated rows collapse to 12,733 unique tuples), because the teacher was asked
-once per tuple and duplicates only let one pattern outvote another.
+About four minutes per training run on eight CPU threads; no GPU required.
 
-## Layout
+## What this does not show
 
-```
-data/generate.py       template families, tuple schema, splits
-data/teacher.py        the published rule table; writes *.teacher.jsonl
-data/build_audit.py    uniform vs confidence-targeted audit slices
-train/train_student.py silver or audited training, saves run.json
-train/export_onnx.py   int8 quantised ONNX + a torch/onnx agreement check
-train/evaluate.py      per-family, per-archetype, confusion, cascade slices
-train/make_data.py     folds results into the Space's data.json
-spaces/tag-small/      static Space: index.html, app.js, rules.js, model/
-```
+- **Synthetic corpus.** 25 families with fixed latent labels. Real statements are longer-tailed and
+  far messier; the absolute numbers here are not a forecast.
+- **Stand-in teacher.** A production pipeline labels with a frozen instruction model.
+  A language model cannot run in a static page, so the teacher here is a rule table
+  with the same interface and the same class of blind spot. The blind spots are
+  modelled; the language understanding is not.
+- **No institution involved.** No bank, lender or marketplace dataset or model was
+  measured. The archetype slice is a synthetic slice of a synthetic corpus.
+- **Agreement is inflated by the corpus.** 24,000 rows over 17,331 distinct tuples is small
+  enough for a 22M encoder to nearly memorise. On a corpus with hundreds of thousands
+  of descriptors, agreement falls well below 1.0 — and the lesson survives, because
+  the errors still come from the teacher.
+- **Uncalibrated confidence.** The student is consistently sharper than its teacher on
+  identical input. Compare orderings, not thresholds.
+- **One seed, one split.** Differences under about a point are noise.
+- **Occlusion is not attribution.** Word deletion shows sensitivity to the input, not
+  causal contribution to the decision.
 
-Every number rendered on the Space is read from `results/eval.json` at build time.
+## Licence
 
-## Read the page with these caveats
-
-Synthetic corpus; a rule teacher standing in for the 8B labeler; one seed, so treat sub-point
-differences as unresolved; occlusion shows input sensitivity, not causal attribution. Nothing
-here is a measurement of any employer's data or model.
-
-
-
-
-
-Interactive: <https://huggingface.co/spaces/kirankunapuli/llm-tag-small>
+Code MIT; synthetic data CC BY 4.0.

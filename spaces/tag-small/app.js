@@ -32,6 +32,7 @@ const pct = (x) => (100 * x).toFixed(1) + "%";
 fetch("data.json").then((r) => r.json()).then(fill).catch((e) => console.warn("data.json", e));
 
 function fill(d) {
+  window.DATA = d;
   $("s-teacher").textContent = d.teacher_vs_gold.accuracy.toFixed(3);
   $("s-silver").textContent = (d.student_silver?.silver_agreement ?? 0).toFixed(3);
   $("s-gold").textContent = (d.student_silver?.accuracy ?? 0).toFixed(3);
@@ -89,9 +90,9 @@ function fill(d) {
       `The random slice and the targeted slice cost the same and read the same number of rows. ` +
       `Agreement with the teacher does not separate them: ${base.agree.toFixed(3)} vs ${best.agree.toFixed(3)}. ` +
       `Human-gold accuracy separates them by ${((best.gold - base.gold) * 100).toFixed(1)} points, and on the ` +
-      `four families the teacher cannot label, by ${((best.hard - base.hard) * 100).toFixed(1)}. ` +
+      `${d.hard.length} families the teacher cannot label, by ${((best.hard - base.hard) * 100).toFixed(1)}. ` +
       `The targeted slice spends ${(d.audit.targeted_hard_share * 100).toFixed(0)}% of its budget inside ` +
-      `those four families, and ${(d.audit.targeted_wrong_share * 100).toFixed(0)}% of the rows it audits ` +
+      `those ${d.hard.length} families, and ${(d.audit.targeted_wrong_share * 100).toFixed(0)}% of the rows it audits ` +
       `turn out to carry a teacher error.`;
   }
 }
@@ -166,15 +167,14 @@ async function run() {
       ...teacher.rentFired.map((f, i) => f && `rent:${RENT_RULES[i][0]}`)].filter(Boolean).join("; ") || "nothing"}`;
 
   const agree = LABELS[si] === teacher.label;
-  const state = agree ? "commit" : "reject";
-  const wrong = agree && (t.descriptor.toLowerCase().includes("mgmt") ||
-    t.descriptor.toLowerCase().match(/workday|ceridian|dayforce|paycom|ukg|paylocity|advance|property/));
+  const skel = t.descriptor.toLowerCase().replace(/[^a-z]/g, "");
+  const trap = (window.DATA?.traps || []).find((x) => skel.includes(x.skeleton));
   $("verdict").dataset.state = agree ? "commit" : "reject";
   $("verdict").innerHTML =
     `<span class="out">${agree ? "agree" : "disagree"}</span> ` +
     `student says <b>${LABELS[si]}</b> at ${pct(p[si])}; teacher says <b>${teacher.label}</b> at ${pct(teacher.conf)}.` +
-    (agree && wrong
-      ? " Both are likely wrong: this descriptor sits in a family the teacher never learned to separate."
+    (agree && trap
+      ? ` Both are probably wrong: this descriptor belongs to <code>${trap.family}</code>, one of the families the teacher cannot separate.`
       : agree ? "" : " Check the tuple against the family table — the teacher is the one that misfired.");
 
   attribute(text, t, si);

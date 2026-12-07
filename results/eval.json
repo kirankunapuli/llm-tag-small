@@ -5,238 +5,307 @@
   },
   "paycheck_by_archetype": {
     "bank": {
-      "delta": -63,
-      "gold": 568,
-      "pred": 505
+      "delta": -42,
+      "gold": 582,
+      "pred": 540
     },
     "lender": {
-      "delta": -113,
-      "gold": 113,
-      "pred": 0
+      "delta": -148,
+      "gold": 204,
+      "pred": 56
     },
     "marketplace": {
-      "delta": 108,
-      "gold": 0,
-      "pred": 108
+      "delta": 21,
+      "gold": 88,
+      "pred": 109
     }
   },
   "rent_by_archetype": {
     "bank": {
-      "delta": 0,
-      "gold": 272,
-      "pred": 272
+      "delta": -14,
+      "gold": 255,
+      "pred": 241
     },
     "lender": {
-      "delta": -78,
-      "gold": 265,
-      "pred": 187
+      "delta": -115,
+      "gold": 392,
+      "pred": 277
     },
     "marketplace": {
-      "delta": 29,
+      "delta": 35,
       "gold": 0,
-      "pred": 29
+      "pred": 35
     }
   },
   "student_silver": {
-    "accuracy": 0.8623,
+    "accuracy": 0.7323,
     "by_archetype": {
-      "bank": 0.9425,
-      "lender": 0.4843,
-      "marketplace": 0.9082
+      "bank": 0.9042,
+      "lender": 0.4259,
+      "marketplace": 0.763
     },
     "by_family": {
+      "cash": 1.0,
+      "charity": 1.0,
+      "employer_llc": 0.0,
       "employer_named": 1.0,
       "employer_opaque": 0.0,
+      "gig_payout": 0.0,
+      "insurance": 0.7424,
       "landlord_named": 1.0,
       "landlord_opaque": 0.0,
+      "landlord_portal": 0.0,
       "merchant": 1.0,
+      "mortgage": 1.0,
       "payroll_advance": 0.0,
-      "rent_like": 0.6522,
-      "transfer_in": 1.0
+      "payroll_brand": 1.0,
+      "payroll_reversal": 0.0,
+      "payroll_spelled": 0.0,
+      "refund": 1.0,
+      "rent_brand": 1.0,
+      "rent_lease": 0.0,
+      "rent_like": 0.5243,
+      "rent_reversal": 0.2424,
+      "subscription": 1.0,
+      "transfer_in": 1.0,
+      "tuition": 1.0,
+      "utility_bill": 1.0
     },
     "confusion": {
       "other": {
-        "other": 1634,
-        "paycheck": 108,
-        "rent": 40
+        "other": 1209,
+        "paycheck": 154,
+        "rent": 116
       },
       "paycheck": {
-        "other": 176,
-        "paycheck": 505
+        "other": 323,
+        "paycheck": 551
       },
       "rent": {
-        "other": 89,
-        "rent": 448
+        "other": 210,
+        "rent": 437
       }
     },
     "n": 3000,
     "per_label": {
       "other": {
-        "f1": 0.8878,
-        "n": 1782,
-        "precision": 0.8605,
-        "recall": 0.9169
+        "f1": 0.7507,
+        "n": 1479,
+        "precision": 0.694,
+        "recall": 0.8174
       },
       "paycheck": {
-        "f1": 0.7805,
-        "n": 681,
-        "precision": 0.8238,
-        "recall": 0.7416
+        "f1": 0.6979,
+        "n": 874,
+        "precision": 0.7816,
+        "recall": 0.6304
       },
       "rent": {
-        "f1": 0.8741,
-        "n": 537,
-        "precision": 0.918,
-        "recall": 0.8343
+        "f1": 0.7283,
+        "n": 647,
+        "precision": 0.7902,
+        "recall": 0.6754
       }
     },
     "silver_agreement": 1.0
   },
   "student_targeted": {
-    "accuracy": 0.939,
+    "accuracy": 0.8143,
     "by_archetype": {
-      "bank": 0.9717,
-      "lender": 0.8378,
-      "marketplace": 0.943
+      "bank": 0.9334,
+      "lender": 0.6248,
+      "marketplace": 0.8172
     },
     "by_family": {
+      "cash": 1.0,
+      "charity": 1.0,
+      "employer_llc": 0.0,
       "employer_named": 1.0,
-      "employer_opaque": 0.5057,
+      "employer_opaque": 0.4803,
+      "gig_payout": 0.0,
+      "insurance": 0.7424,
       "landlord_named": 1.0,
       "landlord_opaque": 1.0,
+      "landlord_portal": 0.0,
       "merchant": 1.0,
-      "payroll_advance": 0.4815,
-      "rent_like": 0.6522,
-      "transfer_in": 1.0
+      "mortgage": 1.0,
+      "payroll_advance": 0.4862,
+      "payroll_brand": 1.0,
+      "payroll_reversal": 0.0,
+      "payroll_spelled": 0.5849,
+      "refund": 1.0,
+      "rent_brand": 1.0,
+      "rent_lease": 0.0,
+      "rent_like": 0.5243,
+      "rent_reversal": 0.2424,
+      "subscription": 1.0,
+      "transfer_in": 1.0,
+      "tuition": 1.0,
+      "utility_bill": 1.0
     },
     "confusion": {
       "other": {
-        "other": 1686,
-        "paycheck": 56,
-        "rent": 40
+        "other": 1262,
+        "paycheck": 101,
+        "rent": 116
       },
       "paycheck": {
-        "other": 87,
-        "paycheck": 594
+        "other": 231,
+        "paycheck": 643
       },
       "rent": {
-        "rent": 537
+        "other": 109,
+        "rent": 538
       }
     },
     "n": 3000,
     "per_label": {
       "other": {
-        "f1": 0.9485,
-        "n": 1782,
-        "precision": 0.9509,
-        "recall": 0.9461
+        "f1": 0.8192,
+        "n": 1479,
+        "precision": 0.7878,
+        "recall": 0.8533
       },
       "paycheck": {
-        "f1": 0.8926,
-        "n": 681,
-        "precision": 0.9138,
-        "recall": 0.8722
+        "f1": 0.7948,
+        "n": 874,
+        "precision": 0.8642,
+        "recall": 0.7357
       },
       "rent": {
-        "f1": 0.9641,
-        "n": 537,
-        "precision": 0.9307,
-        "recall": 1.0
+        "f1": 0.8271,
+        "n": 647,
+        "precision": 0.8226,
+        "recall": 0.8315
       }
     },
-    "silver_agreement": 0.917
+    "silver_agreement": 0.916
   },
   "student_uniform": {
-    "accuracy": 0.8623,
+    "accuracy": 0.7323,
     "by_archetype": {
-      "bank": 0.9425,
-      "lender": 0.4843,
-      "marketplace": 0.9082
+      "bank": 0.9042,
+      "lender": 0.4259,
+      "marketplace": 0.763
     },
     "by_family": {
+      "cash": 1.0,
+      "charity": 1.0,
+      "employer_llc": 0.0,
       "employer_named": 1.0,
       "employer_opaque": 0.0,
+      "gig_payout": 0.0,
+      "insurance": 0.7424,
       "landlord_named": 1.0,
       "landlord_opaque": 0.0,
+      "landlord_portal": 0.0,
       "merchant": 1.0,
+      "mortgage": 1.0,
       "payroll_advance": 0.0,
-      "rent_like": 0.6522,
-      "transfer_in": 1.0
+      "payroll_brand": 1.0,
+      "payroll_reversal": 0.0,
+      "payroll_spelled": 0.0,
+      "refund": 1.0,
+      "rent_brand": 1.0,
+      "rent_lease": 0.0,
+      "rent_like": 0.5243,
+      "rent_reversal": 0.2424,
+      "subscription": 1.0,
+      "transfer_in": 1.0,
+      "tuition": 1.0,
+      "utility_bill": 1.0
     },
     "confusion": {
       "other": {
-        "other": 1634,
-        "paycheck": 108,
-        "rent": 40
+        "other": 1209,
+        "paycheck": 154,
+        "rent": 116
       },
       "paycheck": {
-        "other": 176,
-        "paycheck": 505
+        "other": 323,
+        "paycheck": 551
       },
       "rent": {
-        "other": 89,
-        "rent": 448
+        "other": 210,
+        "rent": 437
       }
     },
     "n": 3000,
     "per_label": {
       "other": {
-        "f1": 0.8878,
-        "n": 1782,
-        "precision": 0.8605,
-        "recall": 0.9169
+        "f1": 0.7507,
+        "n": 1479,
+        "precision": 0.694,
+        "recall": 0.8174
       },
       "paycheck": {
-        "f1": 0.7805,
-        "n": 681,
-        "precision": 0.8238,
-        "recall": 0.7416
+        "f1": 0.6979,
+        "n": 874,
+        "precision": 0.7816,
+        "recall": 0.6304
       },
       "rent": {
-        "f1": 0.8741,
-        "n": 537,
-        "precision": 0.918,
-        "recall": 0.8343
+        "f1": 0.7283,
+        "n": 647,
+        "precision": 0.7902,
+        "recall": 0.6754
       }
     },
     "silver_agreement": 1.0
   },
   "teacher_vs_gold": {
-    "accuracy": 0.8623,
+    "accuracy": 0.7323,
     "by_archetype": {
-      "bank": 0.9425,
-      "lender": 0.4843,
-      "marketplace": 0.9082
+      "bank": 0.9042,
+      "lender": 0.4259,
+      "marketplace": 0.763
     },
     "by_family": {
+      "cash": 1.0,
+      "charity": 1.0,
+      "employer_llc": 0.0,
       "employer_named": 1.0,
       "employer_opaque": 0.0,
+      "gig_payout": 0.0,
+      "insurance": 0.7424,
       "landlord_named": 1.0,
       "landlord_opaque": 0.0,
+      "landlord_portal": 0.0,
       "merchant": 1.0,
+      "mortgage": 1.0,
       "payroll_advance": 0.0,
-      "rent_like": 0.6522,
-      "transfer_in": 1.0
+      "payroll_brand": 1.0,
+      "payroll_reversal": 0.0,
+      "payroll_spelled": 0.0,
+      "refund": 1.0,
+      "rent_brand": 1.0,
+      "rent_lease": 0.0,
+      "rent_like": 0.5243,
+      "rent_reversal": 0.2424,
+      "subscription": 1.0,
+      "transfer_in": 1.0,
+      "tuition": 1.0,
+      "utility_bill": 1.0
     },
     "n": 3000,
     "per_label": {
       "other": {
-        "f1": 0.8878,
-        "n": 1782,
-        "precision": 0.8605,
-        "recall": 0.9169
+        "f1": 0.7507,
+        "n": 1479,
+        "precision": 0.694,
+        "recall": 0.8174
       },
       "paycheck": {
-        "f1": 0.7805,
-        "n": 681,
-        "precision": 0.8238,
-        "recall": 0.7416
+        "f1": 0.6979,
+        "n": 874,
+        "precision": 0.7816,
+        "recall": 0.6304
       },
       "rent": {
-        "f1": 0.8741,
-        "n": 537,
-        "precision": 0.918,
-        "recall": 0.8343
+        "f1": 0.7283,
+        "n": 647,
+        "precision": 0.7902,
+        "recall": 0.6754
       }
     }
   }

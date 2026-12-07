@@ -551,3 +551,10 @@ tr.base td { background: var(--inset); }
 .example pre code, .example pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .chip.empty { border-style: dashed; color: var(--muted); cursor: default; font-size: .74rem; }
+
+.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.6rem; margin-bottom: 1.6rem; }
+.foot-grid h4 { font-size: .74rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; font-weight: 600; }
+.foot-grid p, .foot-grid li { font-size: .82rem; line-height: 1.55; color: var(--muted); }
+.foot-grid ul { list-style: none; margin: 0; padding: 0; }
+.foot-grid li { margin-bottom: .3rem; }
+.foot-note { border-top: 1px solid var(--line); padding-top: 1rem; font-size: .8rem; color: var(--muted); }

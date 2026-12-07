@@ -1,152 +1,505 @@
 {
+  "corpus": {
+    "rows": 24000,
+    "unique_tuples": 17331,
+    "families": 25,
+    "splits": {
+      "train": 24000,
+      "silver_test": 3000,
+      "gold_holdout": 3000
+    },
+    "labels": {
+      "other": 12017,
+      "paycheck": 6662,
+      "rent": 5321
+    }
+  },
   "teacher_vs_gold": {
-    "accuracy": 0.8623,
+    "accuracy": 0.7323,
     "per_label": {
       "other": {
-        "f1": 0.8878,
-        "n": 1782,
-        "precision": 0.8605,
-        "recall": 0.9169
+        "f1": 0.7507,
+        "n": 1479,
+        "precision": 0.694,
+        "recall": 0.8174
       },
       "paycheck": {
-        "f1": 0.7805,
-        "n": 681,
-        "precision": 0.8238,
-        "recall": 0.7416
+        "f1": 0.6979,
+        "n": 874,
+        "precision": 0.7816,
+        "recall": 0.6304
       },
       "rent": {
-        "f1": 0.8741,
-        "n": 537,
-        "precision": 0.918,
-        "recall": 0.8343
+        "f1": 0.7283,
+        "n": 647,
+        "precision": 0.7902,
+        "recall": 0.6754
       }
     }
   },
   "student_silver": {
-    "accuracy": 0.8623,
+    "accuracy": 0.7323,
     "silver_agreement": 1.0,
     "n": 3000,
     "confusion": {
       "other": {
-        "other": 1634,
-        "paycheck": 108,
-        "rent": 40
+        "other": 1209,
+        "paycheck": 154,
+        "rent": 116
       },
       "paycheck": {
-        "other": 176,
-        "paycheck": 505
+        "other": 323,
+        "paycheck": 551
       },
       "rent": {
-        "other": 89,
-        "rent": 448
+        "other": 210,
+        "rent": 437
       }
     },
     "per_label": {
       "other": {
-        "f1": 0.8878,
-        "n": 1782,
-        "precision": 0.8605,
-        "recall": 0.9169
+        "f1": 0.7507,
+        "n": 1479,
+        "precision": 0.694,
+        "recall": 0.8174
       },
       "paycheck": {
-        "f1": 0.7805,
-        "n": 681,
-        "precision": 0.8238,
-        "recall": 0.7416
+        "f1": 0.6979,
+        "n": 874,
+        "precision": 0.7816,
+        "recall": 0.6304
       },
       "rent": {
-        "f1": 0.8741,
-        "n": 537,
-        "precision": 0.918,
-        "recall": 0.8343
+        "f1": 0.7283,
+        "n": 647,
+        "precision": 0.7902,
+        "recall": 0.6754
       }
     }
   },
   "size_mb": 23.06,
-  "families": [
+  "traps": [
     {
-      "family": "employer_named",
-      "label": "paycheck",
-      "n": 505,
-      "teacher": 1.0,
-      "student": 1.0,
-      "why": "control; the keyword fires on the descriptor"
+      "family": "employer_llc",
+      "skeleton": "atlaspartners"
+    },
+    {
+      "family": "employer_llc",
+      "skeleton": "meridianventures"
+    },
+    {
+      "family": "employer_llc",
+      "skeleton": "northwindholdcollc"
+    },
+    {
+      "family": "employer_llc",
+      "skeleton": "summitopsllc"
     },
     {
       "family": "employer_opaque",
+      "skeleton": "ceridian"
+    },
+    {
+      "family": "employer_opaque",
+      "skeleton": "dayforce"
+    },
+    {
+      "family": "employer_opaque",
+      "skeleton": "paycom"
+    },
+    {
+      "family": "employer_opaque",
+      "skeleton": "paylocity"
+    },
+    {
+      "family": "employer_opaque",
+      "skeleton": "ukg"
+    },
+    {
+      "family": "employer_opaque",
+      "skeleton": "workdaypay"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "doordashpayout"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "etsypayout"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "fiverrearnings"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "shopifypayout"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "stripetransferpayout"
+    },
+    {
+      "family": "gig_payout",
+      "skeleton": "upworkpayout"
+    },
+    {
+      "family": "landlord_opaque",
+      "skeleton": "bldgmgmt"
+    },
+    {
+      "family": "landlord_opaque",
+      "skeleton": "harbormgmt"
+    },
+    {
+      "family": "landlord_opaque",
+      "skeleton": "lparkmgmt"
+    },
+    {
+      "family": "landlord_opaque",
+      "skeleton": "triconresidentialmgmt"
+    },
+    {
+      "family": "landlord_opaque",
+      "skeleton": "westdalemgmt"
+    },
+    {
+      "family": "landlord_portal",
+      "skeleton": "aptspmt"
+    },
+    {
+      "family": "landlord_portal",
+      "skeleton": "housingco"
+    },
+    {
+      "family": "landlord_portal",
+      "skeleton": "residencepmt"
+    },
+    {
+      "family": "landlord_portal",
+      "skeleton": "tenantcloud"
+    },
+    {
+      "family": "landlord_portal",
+      "skeleton": "unitbpayment"
+    },
+    {
+      "family": "payroll_advance",
+      "skeleton": "brigitpayrolladv"
+    },
+    {
+      "family": "payroll_advance",
+      "skeleton": "dailypaypayrollcashout"
+    },
+    {
+      "family": "payroll_advance",
+      "skeleton": "earninpayrolladv"
+    },
+    {
+      "family": "payroll_advance",
+      "skeleton": "paypalpayrollsvc"
+    },
+    {
+      "family": "payroll_advance",
+      "skeleton": "sqpayrolladvance"
+    },
+    {
+      "family": "payroll_reversal",
+      "skeleton": "directdepreturn"
+    },
+    {
+      "family": "payroll_reversal",
+      "skeleton": "payrollcorrection"
+    },
+    {
+      "family": "payroll_reversal",
+      "skeleton": "payrollreversalacme"
+    },
+    {
+      "family": "payroll_reversal",
+      "skeleton": "salaryreversal"
+    },
+    {
+      "family": "payroll_spelled",
+      "skeleton": "compensation"
+    },
+    {
+      "family": "payroll_spelled",
+      "skeleton": "payrllcredit"
+    },
+    {
+      "family": "payroll_spelled",
+      "skeleton": "payrolldep"
+    },
+    {
+      "family": "payroll_spelled",
+      "skeleton": "salrydepacme"
+    },
+    {
+      "family": "payroll_spelled",
+      "skeleton": "wagecredit"
+    },
+    {
+      "family": "rent_lease",
+      "skeleton": "dwellingpmt"
+    },
+    {
+      "family": "rent_lease",
+      "skeleton": "leasepmt"
+    },
+    {
+      "family": "rent_lease",
+      "skeleton": "monthlyhousingpmt"
+    },
+    {
+      "family": "rent_lease",
+      "skeleton": "tenancy"
+    },
+    {
+      "family": "rent_reversal",
+      "skeleton": "apartmentdepositrefund"
+    },
+    {
+      "family": "rent_reversal",
+      "skeleton": "leaserefund"
+    },
+    {
+      "family": "rent_reversal",
+      "skeleton": "rentrefundcredit"
+    }
+  ],
+  "hard": [
+    "employer_opaque",
+    "gig_payout",
+    "payroll_spelled",
+    "employer_llc",
+    "landlord_opaque",
+    "landlord_portal",
+    "rent_lease",
+    "payroll_advance",
+    "payroll_reversal",
+    "rent_reversal"
+  ],
+  "families": [
+    {
+      "family": "employer_opaque",
       "label": "paycheck",
-      "n": 176,
+      "n": 127,
       "teacher": 0.0,
       "student": 0.0,
-      "why": "no payroll keyword in the descriptor; teacher abstains"
+      "why": "payroll platform name, no keyword"
     },
     {
       "family": "payroll_advance",
       "label": "other",
-      "n": 108,
+      "n": 109,
       "teacher": 0.0,
       "student": 0.0,
-      "why": "<code>PAYROLL</code> fires on a debit into a payday lender"
-    },
-    {
-      "family": "landlord_named",
-      "label": "rent",
-      "n": 448,
-      "teacher": 1.0,
-      "student": 1.0,
-      "why": "control; a rent keyword is present"
+      "why": "<code>PAYROLL</code> fires on a payday lender"
     },
     {
       "family": "landlord_opaque",
       "label": "rent",
-      "n": 89,
+      "n": 101,
       "teacher": 0.0,
       "student": 0.0,
       "why": "management company, no rent keyword"
     },
     {
-      "family": "rent_like",
-      "label": "other",
-      "n": 115,
-      "teacher": 0.6522,
-      "student": 0.6522,
-      "why": "recurring property-shaped debits that are not rent"
+      "family": "gig_payout",
+      "label": "paycheck",
+      "n": 88,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "marketplace payout, no keyword"
     },
     {
-      "family": "transfer_in",
+      "family": "landlord_portal",
+      "label": "rent",
+      "n": 57,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "portal or unit code only"
+    },
+    {
+      "family": "employer_llc",
+      "label": "paycheck",
+      "n": 55,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "holding company name, no keyword"
+    },
+    {
+      "family": "payroll_spelled",
+      "label": "paycheck",
+      "n": 53,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "payroll misspelt, no keyword"
+    },
+    {
+      "family": "rent_lease",
+      "label": "rent",
+      "n": 52,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "lease language, no rent keyword"
+    },
+    {
+      "family": "payroll_reversal",
       "label": "other",
-      "n": 500,
+      "n": 45,
+      "teacher": 0.0,
+      "student": 0.0,
+      "why": "<code>PAYROLL</code> fires on a reversal"
+    },
+    {
+      "family": "rent_reversal",
+      "label": "other",
+      "n": 66,
+      "teacher": 0.2424,
+      "student": 0.2424,
+      "why": "rent keyword fires on a refund"
+    },
+    {
+      "family": "rent_like",
+      "label": "other",
+      "n": 103,
+      "teacher": 0.5243,
+      "student": 0.5243,
+      "why": "property-shaped debits that are not rent"
+    },
+    {
+      "family": "insurance",
+      "label": "other",
+      "n": 66,
+      "teacher": 0.7424,
+      "student": 0.7424,
+      "why": "<code>RENTERS</code> fires the rent rule"
+    },
+    {
+      "family": "employer_named",
+      "label": "paycheck",
+      "n": 412,
       "teacher": 1.0,
       "student": 1.0,
-      "why": "control; no keyword, correctly abstains"
+      "why": "payroll keyword present"
+    },
+    {
+      "family": "landlord_named",
+      "label": "rent",
+      "n": 341,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "rent keyword present"
     },
     {
       "family": "merchant",
       "label": "other",
-      "n": 1059,
+      "n": 277,
       "teacher": 1.0,
       "student": 1.0,
-      "why": "control; no keyword, correctly abstains"
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "transfer_in",
+      "label": "other",
+      "n": 263,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "payroll_brand",
+      "label": "paycheck",
+      "n": 139,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "the platform brand is the keyword"
+    },
+    {
+      "family": "utility_bill",
+      "label": "other",
+      "n": 104,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "rent_brand",
+      "label": "rent",
+      "n": 96,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "operator name carries rent"
+    },
+    {
+      "family": "refund",
+      "label": "other",
+      "n": 88,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "mortgage",
+      "label": "other",
+      "n": 87,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword; a loan, not rent"
+    },
+    {
+      "family": "subscription",
+      "label": "other",
+      "n": 83,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "cash",
+      "label": "other",
+      "n": 78,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "tuition",
+      "label": "other",
+      "n": 64,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
+    },
+    {
+      "family": "charity",
+      "label": "other",
+      "n": 46,
+      "teacher": 1.0,
+      "student": 1.0,
+      "why": "no keyword, abstains correctly"
     }
   ],
   "archetypes": [
     {
       "archetype": "bank",
-      "n": 1095,
-      "teacher": 0.9425,
-      "student": 0.9425
+      "n": 1232,
+      "teacher": 0.9042,
+      "student": 0.9042
     },
     {
       "archetype": "lender",
-      "n": 413,
-      "teacher": 0.4843,
-      "student": 0.4843
+      "n": 789,
+      "teacher": 0.4259,
+      "student": 0.4259
     },
     {
       "archetype": "marketplace",
-      "n": 1492,
-      "teacher": 0.9082,
-      "student": 0.9082
+      "n": 979,
+      "teacher": 0.763,
+      "student": 0.763
     }
   ],
   "audit": {
@@ -155,27 +508,27 @@
         "name": "silver only",
         "human": 0,
         "agree": 1.0,
-        "gold": 0.8623,
-        "hard": 0.1537
+        "gold": 0.7323,
+        "hard": 0.0212
       },
       {
         "name": "uniform 8%",
         "human": 1920,
         "agree": 1.0,
-        "gold": 0.8623,
-        "hard": 0.1537
+        "gold": 0.7323,
+        "hard": 0.0212
       },
       {
         "name": "targeted 8%",
         "human": 1920,
-        "agree": 0.917,
-        "gold": 0.939,
-        "hard": 0.625
+        "agree": 0.916,
+        "gold": 0.8143,
+        "hard": 0.3479
       }
     ],
     "budget": 1920,
-    "pool": 24000,
-    "targeted_hard_share": 0.7885,
-    "targeted_wrong_share": 0.7635
+    "pool": 17331,
+    "targeted_hard_share": 0.8891,
+    "targeted_wrong_share": 0.8854
   }
 }
