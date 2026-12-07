@@ -1,7 +1,7 @@
 # llm-tag-small
 
 Teaching a 22M-parameter encoder to read a bank statement — then measuring the blind
-spots it inherited from the model that labelled its training data.
+spots it inherited from the labeller that produced its training data.
 
 **[Live demo](https://kirankunapuli-llm-tag-small.static.hf.space)** · **[Dataset](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels)** · **[Model](https://huggingface.co/kirankunapuli/transaction-routing-encoder)**
 
@@ -22,7 +22,7 @@ This repo runs the whole shape, at laptop scale, on synthetic data:
 - **Corpus** — 24,000 rows over **25 template families**, collapsing to
   **17,331 distinct tuples**. Each family has a fixed latent label, so every row is
   knowable to a careful annotator.
-- **Teacher** — a published rule table over descriptor keywords, direction, rail code
+- **Teacher** — not a neural network: a published rule table over descriptor keywords, direction, rail code
   and amount bucket. It never reads `history_bucket`, and it matches keywords by
   substring, so `PAYROLL` inside a payday-advance descriptor fires exactly as hard as
   `PAYROLL` inside an employer descriptor.

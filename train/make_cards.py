@@ -63,7 +63,7 @@ def main() -> None:
     (ROOT / "README.md").write_text(f"""# llm-tag-small
 
 Teaching a 22M-parameter encoder to read a bank statement — then measuring the blind
-spots it inherited from the model that labelled its training data.
+spots it inherited from the labeller that produced its training data.
 
 **[Live demo]({DEMO})** · **[Dataset](https://huggingface.co/datasets/{DATASET})** · **[Model](https://huggingface.co/{MODEL})**
 
@@ -84,7 +84,7 @@ This repo runs the whole shape, at laptop scale, on synthetic data:
 - **Corpus** — {c['rows']:,} rows over **{c['families']} template families**, collapsing to
   **{c['unique_tuples']:,} distinct tuples**. Each family has a fixed latent label, so every row is
   knowable to a careful annotator.
-- **Teacher** — a published rule table over descriptor keywords, direction, rail code
+- **Teacher** — not a neural network: a published rule table over descriptor keywords, direction, rail code
   and amount bucket. It never reads `history_bucket`, and it matches keywords by
   substring, so `PAYROLL` inside a payday-advance descriptor fires exactly as hard as
   `PAYROLL` inside an employer descriptor.

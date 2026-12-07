@@ -30,7 +30,7 @@
   <h1>Teaching a small encoder to read a bank statement &mdash; and measuring the blind spots it inherited.</h1>
   <p class="author">An independent experiment by Kiran Kunapuli</p>
   <p>
-    Teacher&rarr;student labelling, run end to end: a rule teacher labels 24,000 synthetic transaction
+    Teacher&rarr;student labelling, end to end. The teacher is a rule table, not a model: it labels 24,000 synthetic transaction
     tuples across 25 template families, a 22M-parameter encoder is fine-tuned on those labels, and the
     result ships as a 23&nbsp;MB int8 ONNX file that runs in this tab. The question is not whether the
     student can learn the task &mdash; it is whether it learns the <em>labeler</em>, errors included.
