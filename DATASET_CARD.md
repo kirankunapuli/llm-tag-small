@@ -29,6 +29,14 @@ configs:
         path: v2/template_holdout.jsonl
       - split: generated_holdout
         path: v2/generated_holdout.jsonl
+  - config_name: llm_teacher_full
+    data_files:
+      - split: train
+        path: full/train.jsonl
+      - split: template_holdout
+        path: v2/template_holdout.jsonl
+      - split: generated_holdout
+        path: v2/generated_holdout.jsonl
 ---
 
 # Transaction Routing Labels
@@ -70,6 +78,23 @@ The benchmark uses synthetic data and covers a deliberately chosen set of
 transaction types. Opaque statement text can omit the evidence needed to recover
 a scenario label. The shared writing and labeling model can also introduce
 correlated behavior.
+
+## Expanded LLM teacher benchmark
+
+The `llm_teacher_full` configuration uses all **23,848 eligible records** from the
+original 24,000-row training pool and 3,000-row rule-only test split. The original
+split is still available in `default`. This run excludes 3,152 records whose
+teacher-visible inputs appear in either frozen v2 evaluation set.
+
+The teacher labeled 15,911 distinct inputs for this cohort, including 2,400
+labels reused from the pilot. Students trained on all 23,848 eligible records,
+representing 17,187 distinct student inputs. Repeated records retain their
+frequency in training. The two held-out sets are shared with v2, so the 2,400-row
+pilot and expanded models can be scored on the same reference labels. Training
+row IDs begin with `full-train-` or `full-rule-test-` to identify the source split.
+
+The [expanded files](https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/full)
+include the cohort manifest, GPU record, paired evaluation, and saved predictions.
 
 ## Dataset summary
 

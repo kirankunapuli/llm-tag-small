@@ -1,0 +1,87 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "predictions": [
+    {
+      "input": "credit | PPD | BANK OF SPRINGDALE EMPLOYEE DIRECT DEPOSIT PPD | high | recurring",
+      "prediction": "paycheck",
+      "scores": {
+        "other": 0.002179567003622651,
+        "paycheck": 0.9962512850761414,
+        "rent": 0.0015691275475546718
+      },
+      "id": "salary-02",
+      "reference": "paycheck",
+      "saved_prediction": "paycheck"
+    },
+    {
+      "input": "debit | WEB | WEB PAY TALLWOOD APTS 1200 | very_high | recurring",
+      "prediction": "rent",
+      "scores": {
+        "other": 0.010435507632791996,
+        "paycheck": 0.0007407931843772531,
+        "rent": 0.9888237118721008
+      },
+      "id": "apartment_rent-01",
+      "reference": "rent",
+      "saved_prediction": "rent"
+    },
+    {
+      "input": "debit | WEB | TW1200 | very_high | recurring",
+      "prediction": "other",
+      "scores": {
+        "other": 0.599862813949585,
+        "paycheck": 0.0009589523542672396,
+        "rent": 0.39917826652526855
+      },
+      "id": "apartment_rent-11",
+      "reference": "rent",
+      "saved_prediction": "other"
+    },
+    {
+      "input": "credit | ACH | ACH PAYROLL ADVANCE REIMBURSEMENT TO EMPLOYEE | medium | first_time",
+      "prediction": "paycheck",
+      "scores": {
+        "other": 0.4268456697463989,
+        "paycheck": 0.5719753503799438,
+        "rent": 0.0011789945419877768
+      },
+      "id": "salary_advance-01",
+      "reference": "other",
+      "saved_prediction": "paycheck"
+    },
+    {
+      "input": "credit | PPD | BIRCHVIEW WAGE DEPOSIT | high | recurring",
+      "prediction": "paycheck",
+      "scores": {
+        "other": 0.0012409918708726764,
+        "paycheck": 0.9963926672935486,
+        "rent": 0.0023663227912038565
+      },
+      "reference": "paycheck",
+      "kind": "new fictional example"
+    },
+    {
+      "input": "debit | WEB | FIRGLEN APARTMENTS MONTHLY RENT | very_high | recurring",
+      "prediction": "rent",
+      "scores": {
+        "other": 0.002388903871178627,
+        "paycheck": 0.0017277937149628997,
+        "rent": 0.9958833456039429
+      },
+      "reference": "rent",
+      "kind": "new fictional example"
+    },
+    {
+      "input": "debit | POS | FERNSTAR GROCERY MARKET | low | first_time",
+      "prediction": "other",
+      "scores": {
+        "other": 0.9937379360198975,
+        "paycheck": 0.0015643168007954955,
+        "rent": 0.004697780124843121
+      },
+      "reference": "other",
+      "kind": "new fictional example"
+    }
+  ],
+  "seed": 11
+}

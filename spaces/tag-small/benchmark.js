@@ -16,19 +16,33 @@ function appendRow(body, heading, cells) {
   });
 }
 
-function renderResults(comparisons) {
+function renderResults(comparisons, trainingRows, diagnostic) {
   const reviewed = comparisons.find((entry) => entry.key === "generated_reviewed");
+  element("hero-training").textContent = trainingRows.toLocaleString();
   element("hero-rows").textContent = reviewed.n.toLocaleString();
   element("hero-ministral").textContent = percentage(reviewed.teacher.ministral.accuracy);
   element("hero-student").textContent = percentage(reviewed.student.ministral.accuracy);
   for (const entry of comparisons) {
     appendRow(element("benchmark-accuracy"), entry.name, [
       entry.n.toLocaleString(), percentage(entry.teacher.ministral.accuracy),
-      percentage(entry.student.ministral.accuracy),
+      percentage(entry.pilot_student.accuracy), percentage(entry.student.ministral.accuracy),
     ]);
     appendRow(element("benchmark-rules"), entry.name, [
       percentage(entry.teacher.rules.accuracy), percentage(entry.student.rules.accuracy),
     ]);
+  }
+  const change = 100 * (reviewed.student.ministral.accuracy - reviewed.pilot_student.accuracy);
+  const direction = Math.abs(change) < .05 ? "stayed at the same accuracy" :
+    `${change > 0 ? "improved" : "dropped"} by ${Math.abs(change).toFixed(1)} percentage points`;
+  element("scale-result").textContent = `On the reviewed model-written set, MiniLM ${direction} as the training cohort grew.`;
+  const { agreement, per_class, unseen_description: unseen } = diagnostic;
+  element("agreement-result").textContent =
+    `On the reviewed set, the pilot matched the teacher’s label ${percentage(agreement.pilot)} of the time and the expanded student ${percentage(agreement.expanded)}. Accuracy in the main table measures agreement with the scenario reference instead.`;
+  element("unseen-result").textContent =
+    `On ${unseen.n.toLocaleString()} template rows whose normalized descriptions were absent from expanded training, the pilot scored ${percentage(unseen.pilot)} and the expanded student ${percentage(unseen.expanded)}.`;
+  for (const row of per_class) {
+    appendRow(element("benchmark-classes"), labelName(row.label),
+      [row.precision, row.recall, row.f1].map(percentage));
   }
   element("benchmark-summary").hidden = false;
   element("benchmark-status").hidden = true;
@@ -81,8 +95,8 @@ function renderExamples(examples, seed) {
 fetch("benchmark.json").then((response) => {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
-}).then(({ comparisons, examples, example_seed }) => {
-  renderResults(comparisons);
+}).then(({ comparisons, examples, example_seed, training_rows, diagnostic }) => {
+  renderResults(comparisons, training_rows, diagnostic);
   renderExamples(examples, example_seed);
 }).catch((error) => {
   console.error(error);

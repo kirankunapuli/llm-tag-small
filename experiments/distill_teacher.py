@@ -84,9 +84,10 @@ def main():
                 if name in ("template_full", "generated"):
                     recorded.extend({"id": row["id"], "source": source, "seed": seed,
                                      "prediction": row["predicted"]} for row in scored)
-            print(f"{source} seed {seed}: {time.monotonic()-started:.1f}s "
+            elapsed = time.monotonic() - started
+            print(f"{source} seed {seed}: {elapsed:.1f}s "
                   f"generated accuracy {evaluation['generated']['accuracy']:.1%}", flush=True)
-            results["runs"].append({"source": source, "seed": seed, "evaluation": evaluation})
+            results["runs"].append({"source": source, "seed": seed, "seconds": elapsed, "evaluation": evaluation})
             if source == "ministral" and seed == SEEDS[0]:
                 model.save_pretrained(args.checkpoint)
                 tokenizer.save_pretrained(args.checkpoint)

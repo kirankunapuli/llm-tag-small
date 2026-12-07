@@ -105,10 +105,15 @@
           "teacher_agreement": 1.0
         },
         "ministral": {
-          "accuracy": 0.8803333333333333,
-          "macro_f1": 0.8863763550110401,
-          "teacher_agreement": 0.9226666666666666
+          "accuracy": 0.8806666666666667,
+          "macro_f1": 0.8880584345839386,
+          "teacher_agreement": 0.9327777777777778
         }
+      },
+      "pilot_student": {
+        "accuracy": 0.8803333333333333,
+        "macro_f1": 0.8863763550110401,
+        "teacher_agreement": 0.9226666666666666
       }
     },
     {
@@ -216,10 +221,15 @@
           "teacher_agreement": 1.0
         },
         "ministral": {
-          "accuracy": 0.8940922190201729,
-          "macro_f1": 0.8931916003703246,
-          "teacher_agreement": 0.925552353506244
+          "accuracy": 0.8964937560038425,
+          "macro_f1": 0.8994887168828546,
+          "teacher_agreement": 0.93611911623439
         }
+      },
+      "pilot_student": {
+        "accuracy": 0.8940922190201729,
+        "macro_f1": 0.8931916003703246,
+        "teacher_agreement": 0.925552353506244
       }
     },
     {
@@ -322,15 +332,20 @@
       },
       "student": {
         "rules": {
-          "accuracy": 0.4583333333333333,
-          "macro_f1": 0.45297175775449017,
-          "teacher_agreement": 0.8601851851851852
+          "accuracy": 0.44722222222222224,
+          "macro_f1": 0.436028707444468,
+          "teacher_agreement": 0.8972222222222223
         },
         "ministral": {
-          "accuracy": 0.6453703703703704,
-          "macro_f1": 0.621611024999035,
-          "teacher_agreement": 0.7157407407407408
+          "accuracy": 0.6657407407407407,
+          "macro_f1": 0.6515687376558364,
+          "teacher_agreement": 0.725
         }
+      },
+      "pilot_student": {
+        "accuracy": 0.6453703703703704,
+        "macro_f1": 0.621611024999035,
+        "teacher_agreement": 0.7157407407407408
       }
     },
     {
@@ -433,15 +448,20 @@
       },
       "student": {
         "rules": {
-          "accuracy": 0.4901315789473684,
-          "macro_f1": 0.4858650327322759,
-          "teacher_agreement": 0.8541666666666666
+          "accuracy": 0.4791666666666667,
+          "macro_f1": 0.4712490172978781,
+          "teacher_agreement": 0.8914473684210527
         },
         "ministral": {
-          "accuracy": 0.668859649122807,
-          "macro_f1": 0.6426676654050286,
-          "teacher_agreement": 0.7401315789473685
+          "accuracy": 0.6918859649122807,
+          "macro_f1": 0.6742776811583228,
+          "teacher_agreement": 0.7478070175438597
         }
+      },
+      "pilot_student": {
+        "accuracy": 0.668859649122807,
+        "macro_f1": 0.6426676654050286,
+        "teacher_agreement": 0.7401315789473685
       }
     }
   ],
@@ -552,7 +572,7 @@
       "ministral": "rent",
       "title": "Rent refund",
       "reading": "The money moves into the account. CREDIT and AUTO-REVERSAL point to a refund of an earlier rent payment.",
-      "student": "paycheck"
+      "student": "rent"
     },
     {
       "id": "apartment_rent-11",
@@ -573,5 +593,37 @@
       "student": "other"
     }
   ],
-  "example_seed": 11
+  "example_seed": 11,
+  "training_rows": 23848,
+  "diagnostic": {
+    "agreement": {
+      "pilot": 0.7401315789473685,
+      "expanded": 0.7478070175438597
+    },
+    "per_class": [
+      {
+        "label": "paycheck",
+        "precision": 0.7773419054883585,
+        "recall": 0.9874213836477987,
+        "f1": 0.8698127443583236
+      },
+      {
+        "label": "rent",
+        "precision": 0.8234517945109078,
+        "recall": 0.4557823129251701,
+        "f1": 0.5860964432393003
+      },
+      {
+        "label": "other",
+        "precision": 0.5301237207747068,
+        "recall": 0.61,
+        "f1": 0.5669238558773443
+      }
+    ],
+    "unseen_description": {
+      "n": 229,
+      "pilot": 0.9024745269286754,
+      "expanded": 0.8995633187772926
+    }
+  }
 }

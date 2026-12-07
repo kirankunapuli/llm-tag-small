@@ -41,7 +41,7 @@
   <p>The experiment measures how much of the teacher’s accuracy transfers to the student, and where both
     models struggle when the statement lacks context.</p>
   <div class="stats" id="benchmark-summary" hidden>
-    <div class="stat"><b>2,400</b><span>Training records labeled by Ministral</span></div>
+    <div class="stat"><b id="hero-training">—</b><span>Eligible records used to train MiniLM</span></div>
     <div class="stat"><b id="hero-rows">—</b><span>Reviewed examples with model-written descriptions</span></div>
     <div class="stat"><b id="hero-ministral">—</b><span>Teacher accuracy on the reviewed set</span></div>
     <div class="stat"><b id="hero-student">—</b><span>Student accuracy on the reviewed set</span></div>
@@ -73,14 +73,16 @@
       <caption>How the original records were used in the distillation experiment</caption>
       <thead><tr><th scope="col">Original split</th><th scope="col">Rows</th><th scope="col">Use in this experiment</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Training pool</th><td>24,000</td><td>Sampled 2,400 distinct inputs for fine-tuning.</td></tr>
-        <tr><th scope="row">Rule-labeled test</th><td>3,000</td><td>Used in the earlier rule experiment.</td></tr>
+        <tr><th scope="row">Training pool</th><td>24,000</td><td>21,193 eligible rows used for full-cohort training.</td></tr>
+        <tr><th scope="row">Original rule-only test</th><td>3,000</td><td>2,655 eligible rows added to the full training pool.</td></tr>
         <tr><th scope="row">Template holdout</th><td>3,000</td><td>Evaluated Ministral and MiniLM.</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The new MiniLM used <strong>2,400 inputs per run</strong>. I removed any training candidate
-    that matched a test input on the fields Ministral sees, then sampled from the remaining distinct inputs.</p>
+  <p>The first run used 2,400 examples. The expanded run started with all 27,000 records from the two
+    training sources and removed 3,152 rows that exactly matched an input in either evaluation set.
+    Each new MiniLM run used the remaining <strong>23,848 records</strong>. Repeated records retained
+    their original frequency during training.</p>
   <ul>
     <li><strong>Paycheck</strong> covers incoming wages and gig earnings.</li>
     <li><strong>Rent</strong> covers outgoing payments for housing rent.</li>
@@ -96,8 +98,9 @@
 
 <section class="section technical" id="training">
   <h2>How the student learned from the teacher</h2>
-  <p>Ministral supplied a label for each of the 2,400 training inputs. MiniLM learned to predict those labels
-    from the transaction fields.</p>
+  <p>Ministral supplied one label per distinct teacher input. The 23,848 training records contain
+    15,911 such inputs. I reused 2,400 labels from the first run, generated 13,511 new ones,
+    then mapped those labels back to all eligible records.</p>
   <div class="training-stages">
     <article class="training-stage">
       <h3>Ministral labels the transactions</h3>
@@ -133,18 +136,30 @@
     <div class="table-wrap" role="region" aria-label="Teacher and student accuracy" tabindex="0">
       <table>
         <caption>Held-out transaction classification accuracy</caption>
-        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rows</th><th scope="col">Ministral teacher</th><th scope="col">MiniLM student</th></tr></thead>
+        <thead><tr><th scope="col">Evaluation set</th><th scope="col">Rows</th><th scope="col">Ministral teacher</th><th scope="col">MiniLM · 2,400 rows</th><th scope="col">MiniLM · 23,848 rows</th></tr></thead>
         <tbody id="benchmark-accuracy"></tbody>
       </table>
     </div>
-    <p>The student stayed close to the teacher on the templates and fell 4.8 percentage points behind on the
-      reviewed model-written set. Both struggled when the statement description hid the reason for the payment.
-      Because Ministral also wrote the descriptions, this test reflects its writing style and the fictional scenarios.</p>
+    <p id="scale-result"></p>
+    <p>Both students use the same model and training settings. The larger cohort also means more optimizer
+      updates per epoch. Ministral wrote the test descriptions, so that set reflects its writing style
+      and the fictional scenarios.</p>
+    <details class="technical-detail" id="quality">
+      <summary>Teacher agreement and errors by class</summary>
+      <p id="agreement-result"></p>
+      <p id="unseen-result"></p>
+      <div class="table-wrap" role="region" aria-label="Reviewed set performance by class" tabindex="0">
+        <table>
+          <caption>Expanded MiniLM on the reviewed set, averaged across three runs</caption>
+          <thead><tr><th scope="col">Class</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr></thead>
+          <tbody id="benchmark-classes"></tbody>
+        </table>
+      </div>
+    </details>
     <details class="technical-detail" id="teacher">
       <summary>Compare with the rule baseline</summary>
-      <p>To isolate the effect of the labels, I trained another MiniLM student on the same 2,400 inputs with
-        labels from the original rule system. On the reviewed set, switching to Ministral labels raised
-        student accuracy from 49.0% to 66.9%.</p>
+      <p>I trained a second MiniLM arm on the same 23,848 records with labels from the original rule
+        system. This compares the labels while holding the training records fixed.</p>
       <div class="table-wrap" role="region" aria-label="Rule baseline accuracy" tabindex="0">
         <table>
           <caption>Accuracy with rule-generated labels</caption>
@@ -186,7 +201,7 @@
       </table>
       <p><strong>How to read this case:</strong> <span id="example-reading"></span></p>
     </div>
-    <p class="lab-caption">Examples show saved predictions. Both models saw the statement fields, and only MiniLM saw payment history. The scenario and expected label were hidden from both. The student predictions come from training run <span id="example-seed"></span>.</p>
+    <p class="lab-caption">Examples show saved predictions. Both models saw the statement fields, and only MiniLM saw payment history. The scenario and expected label were hidden from both. The student predictions come from the expanded run with seed <span id="example-seed"></span>.</p>
   </div>
 </section>
 
@@ -204,7 +219,7 @@
       <h3>Project resources</h3>
       <ul>
         <li><a href="https://github.com/kirankunapuli/llm-tag-small/tree/master/experiments" target="_blank" rel="noopener noreferrer">Scripts, commands, and metrics</a></li>
-        <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/v2" target="_blank" rel="noopener noreferrer">Dataset, prompts, and row-level predictions</a></li>
+        <li><a href="https://huggingface.co/datasets/kirankunapuli/transaction-routing-labels/tree/main/full" target="_blank" rel="noopener noreferrer">Dataset, prompts, and row-level predictions</a></li>
         <li><a href="https://huggingface.co/kirankunapuli/transaction-routing-encoder" target="_blank" rel="noopener noreferrer">Original rule-trained browser model</a></li>
       </ul>
     </div>

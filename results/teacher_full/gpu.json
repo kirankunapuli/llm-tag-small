@@ -1,0 +1,11 @@
+{
+  "captured_utc": "2026-12-07T19:59:48.659111+00:00",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "driver": "621.47",
+  "gpu_total_mib": 24576,
+  "model": "ministral-3:8b-instruct-2512-q8_0",
+  "digest": "51a27715a326ffb1e240d5b92de9e977537a5378badf5415737698e1dd83fa83",
+  "runner_bytes": 15672145280,
+  "runner_vram_bytes": 15672145280,
+  "context_length": 4096
+}

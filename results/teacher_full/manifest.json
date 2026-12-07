@@ -1,0 +1,21 @@
+{
+  "model": "ministral-3:8b-instruct-2512-q8_0",
+  "digest": "51a27715a326ffb1e240d5b92de9e977537a5378badf5415737698e1dd83fa83",
+  "tag_prompt": "Classify each independent bank statement row from the account holder's perspective.\nP = received wages, salary, or earned gig-work payout.\nR = outgoing residential rent payment.\nO = other, including loan advances, refunds and reversals, reimbursements, merchant sales settlements, rental deposits, insurance, mortgage payments, and non-housing rentals.\nThe fields after the ID are direction, rail code, statement descriptor, and amount bucket. Use all four fields. Return a JSON object mapping every ID to its class code.",
+  "batch_size": 12,
+  "workers": 8,
+  "baseline_inputs": 2400,
+  "source_splits": {
+    "train": 24000,
+    "original_rule_test": 3000
+  },
+  "eligible_rows": 23848,
+  "distinct_student_inputs": 17187,
+  "distinct_teacher_inputs": 15911,
+  "excluded_overlapping_rows": 3152,
+  "new_teacher_inputs": 13511,
+  "holdout_sha256": {
+    "template_predictions.jsonl": "cdc20446d7b8298e2f7e89125a207719a2156f47bc6718b6bb80af3a886a4d9b",
+    "generated_predictions.jsonl": "517b24c8515fbab2bd7047a4b3eb099d1acdaa5ad6030f2097a2fa769625cae2"
+  }
+}

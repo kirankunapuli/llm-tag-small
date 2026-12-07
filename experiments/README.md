@@ -65,7 +65,6 @@ benchmark. The GPU run used an RTX 3090.
 ollama pull ministral-3:8b-instruct-2512-q8_0
 python3 experiments/benchmark_teacher.py
 python3 experiments/distill_teacher.py
-python3 experiments/build_showcase.py
 python3 experiments/prepare_hub_dataset.py /tmp/tag-small-hub-dataset
 ```
 
@@ -84,6 +83,54 @@ The distillation script saves the Ministral student from the first fixed seed as
 `student_ministral/`.
 See [teacher predictions and metrics](../results/teacher), and the
 [source scenarios](transaction_scenarios.json).
+
+## Expand the training pool
+
+The 2,400-row pilot is the comparison point. The expanded run pools the original
+training split and the rule-only test split, then removes all rows with a
+teacher-visible input in either frozen v2 holdout. It labels each distinct visible
+input once and maps that answer to every eligible row. Exact repeats preserve
+their frequency during fitting and do not add independent examples. The teacher
+labels and scenario reference labels retain separate fields in each output row.
+
+```bash
+# Start a separate local Ollama server if the default server is already in use.
+OLLAMA_HOST=127.0.0.1:11435 OLLAMA_NUM_PARALLEL=8 ollama serve
+
+python3 experiments/expand_training.py --url http://127.0.0.1:11435 --workers 8
+python3 experiments/distill_teacher.py --input results/teacher_full --checkpoint student_ministral_full
+python3 experiments/compare_training.py
+python3 experiments/infer_student.py 'credit | PPD | BIRCHVIEW WAGE DEPOSIT | high | recurring'
+python3 experiments/build_showcase.py --expanded results/teacher_full
+```
+
+The labeling phase reuses the pinned model and prompt from the pilot and saves
+completed batches for resumption. Both cohorts use the same teacher, base student
+checkpoint, three seeds, and four epochs. More rows also mean more optimizer
+updates per epoch. The comparison reports teacher agreement separately from
+reference accuracy and macro F1. The unseen-description diagnostic folds case
+and punctuation before checking whether a template holdout description appears
+in full training. It can still contain near-duplicates with different text.
+
+### Expanded run results
+
+| Evaluation set | Rows | MiniLM · 2,400 rows | MiniLM · 23,848 rows | Change (percentage points) |
+|---|---:|---:|---:|---:|
+| Original template holdout | 3,000 | 88.03% | 88.07% | +0.03 |
+| Unseen teacher inputs on template holdout | 1,388 | 89.4% | 89.6% | +0.2 |
+| Model-written descriptions, full | 360 | 64.5% | 66.6% | +2.0 |
+| Model-written descriptions, reviewed | 304 | 66.9% | 69.2% | +2.3 |
+
+On the reviewed set, the pilot matched Ministral 74.0% of the
+time and the expanded student matched it 74.8% of the time.
+On the 229 template examples with normalized descriptions absent from expanded training,
+reference accuracy was 90.2% for the pilot and 90.0% for the expanded student.
+
+The saved seed-11 checkpoint was reloaded on an RTX 3090. It reproduced its
+recorded predictions on four held-out examples. The inference file also records
+predictions on three additional fictional inputs.
+
+[Expanded run artifacts](../results/teacher_full)
 
 ## Interpretation
 

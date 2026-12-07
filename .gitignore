@@ -8,3 +8,7 @@ __pycache__/
 student_ministral/
 results/teacher/classifications.json
 results/teacher/generated_cases/
+student_ministral_full/
+results/teacher_full/label_batches.jsonl
+results/teacher_full/template_predictions.jsonl
+results/teacher_full/generated_predictions.jsonl

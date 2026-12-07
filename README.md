@@ -7,9 +7,9 @@ spots it inherited from the labeller that produced its training data.
 
 ## Ministral 3 benchmark
 
-The v2 experiment compares the rules with Ministral 3 8B Instruct on a local RTX 3090.
-Two sets of MiniLM students learn from the two teachers using the same inputs. The
-original template corpus and browser encoder are the rule baseline.
+The RTX 3090 benchmark compares MiniLM students trained on rules and on Ministral
+3 8B Instruct labels. The expanded run uses all 23,848 eligible training records
+and compares them with the 2,400-row pilot on the same frozen holdouts.
 
 [Results, data lineage, and reproduction](experiments/README.md)
 
